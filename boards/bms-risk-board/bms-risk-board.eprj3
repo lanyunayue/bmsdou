@@ -1,0 +1,96 @@
+{
+  "name": "bms-risk-board",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-09 16:53:48",
+  "updated_at": "2026-12-09 16:53:48",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "Bmsdou stage1 risk board",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "0d987f76807a291d",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "9ec7368ecf8f85b5": {
+        "uuid": "9ec7368ecf8f85b5",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "7d884ae224758962": {
+        "uuid": "7d884ae224758962",
+        "name": "MAIN",
+        "board": "9ec7368ecf8f85b5",
+        "source": "",
+        "version": "1796808058425",
+        "updateTime": 1796808058425
+      }
+    },
+    "sheets": {
+      "0d987f76807a291d": {
+        "uuid": "0d987f76807a291d",
+        "title": "P1",
+        "schematic_uuid": "7d884ae224758962",
+        "zIndex": 1,
+        "source": "",
+        "version": "1796808058425",
+        "updateTime": 1796808058425
+      }
+    },
+    "pcbs": {
+      "534b84424bfb115e": {
+        "uuid": "534b84424bfb115e",
+        "title": "PCB1",
+        "board": "9ec7368ecf8f85b5",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1796806451594",
+        "updateTime": 1796806451594
+      }
+    },
+    "panels": {
+      "7fab7c817bcd8e0e": {
+        "uuid": "7fab7c817bcd8e0e",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "0d987f76807a291d",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  }
+}
