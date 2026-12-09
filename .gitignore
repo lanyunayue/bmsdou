@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# 密钥与本地环境（多模型 API Key 只存本地）
+.env
+*.key
+
+# 日志与系统垃圾
+*.log
+Thumbs.db
+.DS_Store
+
+# 编辑器
+.idea/
+.vscode/
