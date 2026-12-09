@@ -32,10 +32,12 @@
 ## 快速开始（开发中，随阶段更新）
 
 ```bash
-# 环境：Python 3.13+ / 嘉立创 EDA 专业版 4.1.126+（CLI 随客户端自带）
+# 环境：Python 3.13+（解析层零第三方运行依赖）/ 嘉立创 EDA 专业版 4.1.126+（CLI 随客户端自带）
 git clone <本仓库>
 cd bmsdou
-# 安装与运行命令随阶段 2/3 交付补充
+
+# 阶段 2 解析层单测（标准库 unittest，一键全绿）
+python run_tests.py
 ```
 
 ## 目录结构
@@ -47,9 +49,14 @@ repo/
     rules/              规则机理文档（阶段 3）
     multi-model.md      多模型实测记录（阶段 5）
   boards/               .eprj3 演示工程：风险版 / 整改版 + ground-truth manifest
-  tools/eda/            lceda-pro CLI 封装、原理图生成器、截图与 ground-truth 自洽校验
-  src/                  源码（阶段 2 起）
-  tests/                测试案例（阶段 3 起）
+  tools/eda/            阶段 1 建板工具：CLI 封装、原理图生成器、截图与自洽校验
+  src/bmsdou/           解析层源码（阶段 2）
+    cli/                CLI 封装：版本握手 / 超时 / 降级上报 / 异常分类
+    models.py           结构化数据模型（器件 / 网络 / 引脚 / 走线 / 图页）
+    parser/             工程索引解析、manifest 基线解析、在线回读解析
+    errors.py           异常三件套：缺失 / 损坏 / 版本不容 + CLI 不可用 / 会话失效 / 超时
+  tests/                解析层单测（模型 / 索引 / manifest / CLI 信封 / 在线解析）
+  run_tests.py          一键测试入口
   LICENSE / THIRD-PARTY.md
 ```
 
