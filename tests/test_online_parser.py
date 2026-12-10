@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """在线回读解析单测：mock client 信封 -> Board 模型，验证网表归集与器件组装。"""
+import json
 import unittest
 
 from bmsdou.parser.schematic import read_board_online, _netlist_to_nets
@@ -27,6 +28,7 @@ class FakeClient:
 COMPONENTS = {
     "pid1": {
         "designator": "R1", "deviceName": "res-10k",
+        "x": 140, "y": 730, "rotation": 180, "mirror": False,
         "props": {"libraryUuid": "lib-uuid"},
         "pins": {"1": {"pinId": "pid1-e1", "x": 10, "y": 20, "side": "left", "name": "1"},
                  "2": {"pinId": "pid1-e2", "x": 30, "y": 20, "side": "right", "name": "2"}},
@@ -36,6 +38,7 @@ NETLIST = {"components": {
     "gge1": {"props": {"Designator": "R1"},
              "pinInfoMap": {"1": {"net": "NET_A"}, "2": {"net": "NET_B"}}},
 }}
+NETLIST_TEXT = json.dumps(NETLIST)
 WIRES = [{"net": "NET_A", "id": "w1"}, {"net": "NET_B", "id": "w2"}]
 
 
@@ -47,6 +50,9 @@ class TestOnlineParser(unittest.TestCase):
             page_uuid="u", page_w=1170, page_h=825)
         self.assertEqual(len(board.components), 1)
         self.assertEqual(board.components[0].ref, "R1")
+        comp = board.components[0]
+        self.assertEqual((comp.x, comp.y), (140, 730))
+        self.assertEqual(comp.rotation, 180)
         self.assertEqual(len(board.nets), 2)
         self.assertEqual(board.pin_owner("R1", "1"), "NET_A")
         self.assertEqual(board.pin_owner("R1", "2"), "NET_B")
@@ -57,6 +63,18 @@ class TestOnlineParser(unittest.TestCase):
         nets, pin_net = _netlist_to_nets(NETLIST)
         self.assertEqual({n.name for n in nets}, {"NET_A", "NET_B"})
         self.assertEqual(pin_net["R1"]["1"], "NET_A")
+
+    def test_empty_net_name_skipped(self):
+        nl = {"components": {"gge1": {"props": {"Designator": "R1"},
+              "pinInfoMap": {"1": {"net": "NET_A"}, "2": {"net": ""}}}}}
+        nets, pin_net = _netlist_to_nets(nl)
+        self.assertEqual([n.name for n in nets], ["NET_A"])
+        self.assertNotIn("2", pin_net["R1"])
+
+    def test_netlist_string_compatible(self):
+        nets, pin_net = _netlist_to_nets(NETLIST_TEXT)
+        self.assertEqual({n.name for n in nets}, {"NET_A", "NET_B"})
+        self.assertEqual(pin_net["R1"]["2"], "NET_B")
 
     def test_empty_components_raises(self):
         client = FakeClient({}, NETLIST, WIRES)

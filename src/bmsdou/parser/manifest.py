@@ -41,9 +41,12 @@ def parse_manifest(path: str) -> Board:
     page_size = m.get("page_size") or {}
     components: list[Component] = []
     for c in m.get("components") or []:
+        ref = c.get("ref")
+        if not ref:
+            raise ProjectCorrupted("manifest 器件缺少 ref: %r" % (c,), {"path": path})
         pins = {num: _pin(num, p) for num, p in (c.get("pins") or {}).items()}
         components.append(Component(
-            ref=str(c["ref"]),
+            ref=str(ref),
             device_name=str(c.get("deviceName") or ""),
             x=float(c.get("x") or 0),
             y=float(c.get("y") or 0),
@@ -57,8 +60,11 @@ def parse_manifest(path: str) -> Board:
 
     nets: list[Net] = []
     for n in m.get("nets") or []:
+        name = n.get("name")
+        if not name:
+            raise ProjectCorrupted("manifest 网络缺少 name: %r" % (n,), {"path": path})
         nets.append(Net(
-            name=str(n["name"]),
+            name=str(name),
             style=str(n.get("style") or "wire"),
             pins=[NetPin.from_pair(p) for p in n.get("pins") or []],
             bus_y=(float(n["bus_y"]) if n.get("bus_y") is not None else None),

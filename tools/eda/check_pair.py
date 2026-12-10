@@ -102,7 +102,10 @@ def check(boards_dir):
                 problems.append("%s anchor %s missing file %s" % (label, name, path))
                 continue
             with open(path, "rb") as fh:
-                digest = hashlib.sha256(fh.read()).hexdigest()
+                raw = fh.read()
+            # 锚点为文本工程文件，哈希按 LF 归一化摘要，兼容工作区 CRLF 与
+            # EDA 回写后的换行差异；二进制锚点不能走此归一化。
+            digest = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
             if digest != a["sha256"]:
                 problems.append("%s anchor %s sha256 mismatch" % (label, name))
         notes.append("%-6s comps=%d nets=%d wires=%d nc=%d risks=%d fixes=%d page=%sx%s"

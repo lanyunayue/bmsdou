@@ -2,9 +2,11 @@
 """manifest 离线解析单测：解析结果与 manifest 原始计数一致。"""
 import json
 import os
+import tempfile
 import unittest
 
 from bmsdou.parser.manifest import parse_manifest
+from bmsdou.errors import ProjectCorrupted
 from conftest import RISK_DIR, FIXED_DIR
 
 
@@ -39,6 +41,17 @@ class TestManifestParser(unittest.TestCase):
 
     def test_fixed_board(self):
         self._check(FIXED_DIR, 52, 40, 153)
+
+    def test_component_missing_ref_raises(self):
+        bad = {"board": "x", "components": [{"deviceName": "R"}], "nets": []}
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump(bad, f)
+            path = f.name
+        try:
+            with self.assertRaises(ProjectCorrupted):
+                parse_manifest(path)
+        finally:
+            os.remove(path)
 
     def test_pin_owner_consistency(self):
         board = parse_manifest(_manifest(RISK_DIR))

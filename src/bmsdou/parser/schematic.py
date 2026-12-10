@@ -12,6 +12,7 @@ JS 调用组合沿用阶段 1 已实测通过的 API（`sch_PrimitiveComponent.g
 """
 from __future__ import annotations
 
+import json
 from typing import Any, Optional
 
 from ..errors import ParseFailure
@@ -22,16 +23,26 @@ const A = __CLI__.args;
 const ID = {projectId: A.projectId, schematicName: A.schematic, pageName: A.page};
 const out = {ok: true, components: {}};
 try {
-  const tab = await eda.dmt_EditorControl.openDocument(A.pageUuid);
-  if (!tab) throw new Error('openDocument 失败');
-  await eda.dmt_EditorControl.waitForDocumentReady(tab);
-  await eda.sch_Document.waitForAllDocsConsistent({timeoutMs: 60000});
-  const comps = await eda.sch_PrimitiveComponent.getAll('part');
+  // 文档激活存在竞态：openDocument 返回标签 ≠ 画布就绪，枚举前重试激活等待
+  let comps = [];
+  let lastErr = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const tab = await eda.dmt_EditorControl.openDocument(A.pageUuid);
+      if (tab) await eda.dmt_EditorControl.waitForDocumentReady(tab);
+      await eda.sch_Document.waitForAllDocsConsistent({timeoutMs: 30000});
+      comps = await eda.sch_PrimitiveComponent.getAll('part');
+      lastErr = "";
+      break;
+    } catch (e) { lastErr = String(e && e.message || e); }
+  }
+  if (lastErr) { out.ok = false; out.error = lastErr; return out; }
   for (const c of comps) {
     const pid = c.getState_PrimitiveId();
     const g = await eda.sch_SourcePrimitiveComponent.get(
       Object.assign({}, ID, {primitiveId: pid}));
-    const props = (g && g.value && g.value.properties) || {};
+    const detail = (g && g.value) || {};
+    const props = detail.properties || {};
     const geo = await eda.sch_SourcePin.getGeometry(Object.assign({}, ID, {primitiveId: pid}));
     const pins = {};
     for (const p of ((geo && geo.value) || [])) {
@@ -40,8 +51,12 @@ try {
       };
     }
     out.components[pid] = {
-      designator: props.Designator || props.designator || "",
-      deviceName: props.DeviceName || props["Device Name"] || "",
+      designator: props.Designator || c.designator || "",
+      deviceName: c.name || detail.name || props.DeviceName || props["Device Name"] || "",
+      x: (c.x !== undefined ? c.x : detail.x),
+      y: (c.y !== undefined ? c.y : detail.y),
+      rotation: c.rotation || detail.rotation || 0,
+      mirror: !!(c.mirror || detail.mirror),
       props: props, pins: pins
     };
   }
@@ -61,11 +76,19 @@ JS_READ_WIRES = """
 const A = __CLI__.args;
 const out = {ok: true, wires: []};
 try {
-  const tab = await eda.dmt_EditorControl.openDocument(A.pageUuid);
-  if (!tab) throw new Error('openDocument 失败');
-  await eda.dmt_EditorControl.waitForDocumentReady(tab);
-  await eda.sch_Document.waitForAllDocsConsistent({timeoutMs: 60000});
-  const ws = await eda.sch_PrimitiveWire.getAll();
+  let ws = [];
+  let lastErr = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const tab = await eda.dmt_EditorControl.openDocument(A.pageUuid);
+      if (tab) await eda.dmt_EditorControl.waitForDocumentReady(tab);
+      await eda.sch_Document.waitForAllDocsConsistent({timeoutMs: 30000});
+      ws = await eda.sch_PrimitiveWire.getAll();
+      lastErr = "";
+      break;
+    } catch (e) { lastErr = String(e && e.message || e); }
+  }
+  if (lastErr) { out.ok = false; out.error = lastErr; return out; }
   for (const w of ws) {
     out.wires.push({net: w.getState_Net(), id: w.getState_PrimitiveId()});
   }
@@ -74,10 +97,21 @@ return out;
 """
 
 
-def _netlist_to_nets(netlist: Any) -> tuple[list[Net], dict[str, dict[str, str]]]:
-    """网表 JSON -> Net 列表 + {designator: {pin: net}} 映射。"""
+def _coerce_netlist(netlist: Any) -> dict[str, Any]:
+    """getNetlist 真机返回 JSON 字符串，离线/mock 可能直接给 dict；统一归一成对象。"""
+    if isinstance(netlist, str):
+        try:
+            netlist = json.loads(netlist)
+        except json.JSONDecodeError as e:
+            raise ParseFailure("网表不是合法 JSON: %s" % e)
     if not isinstance(netlist, dict):
         raise ParseFailure("网表不是对象: %r" % type(netlist).__name__)
+    return netlist
+
+
+def _netlist_to_nets(netlist: Any) -> tuple[list[Net], dict[str, dict[str, str]]]:
+    """网表 JSON -> Net 列表 + {designator: {pin: net}} 映射。"""
+    netlist = _coerce_netlist(netlist)
     comps = netlist.get("components") or {}
     pin_net: dict[str, dict[str, str]] = {}
     by_net: dict[str, list[NetPin]] = {}
@@ -88,7 +122,7 @@ def _netlist_to_nets(netlist: Any) -> tuple[list[Net], dict[str, dict[str, str]]
         pin_net[des] = {}
         for pn, info in pin_map.items():
             net = info.get("net")
-            if net is None:
+            if net is None or str(net) == "":
                 continue
             net = str(net)
             pin_net[des][str(pn)] = net
@@ -101,7 +135,8 @@ def read_board_online(client: Any, session: str, *, project_id: str, schematic: 
                       page: str, page_uuid: str, page_w: float, page_h: float,
                       board_name: str = "") -> Board:
     """从存活 CLI 会话回读并组装 Board。"""
-    args = {"projectId": project_id, "schematic": schematic, "page": page}
+    args = {"projectId": project_id, "schematic": schematic, "page": page,
+            "pageUuid": page_uuid}
 
     comps_resp = client.invoke_js(session, JS_READ_COMPONENTS, args=args, timeout=180)
     if not comps_resp or comps_resp.get("ok") is False:
@@ -139,8 +174,9 @@ def read_board_online(client: Any, session: str, *, project_id: str, schematic: 
         props = rc.get("props") or {}
         components.append(Component(
             ref=ref, device_name=str(rc.get("deviceName") or ""),
-            x=0, y=0, pins=pins,
-            primitive_id=_pid,
+            x=float(rc.get("x") or 0), y=float(rc.get("y") or 0),
+            rotation=int(rc.get("rotation") or 0), mirror=bool(rc.get("mirror")),
+            pins=pins, primitive_id=_pid,
             library_uuid=str(props.get("libraryUuid") or ""),
         ))
 
