@@ -1,0 +1,345 @@
+{
+  "stage": "4",
+  "profile": {
+    "name": "bms-fixed-board",
+    "componentCount": 52,
+    "netCount": 40,
+    "pinCount": 193,
+    "noConnectCount": 40,
+    "page": {
+      "width": 1655.0,
+      "height": 1170.0
+    },
+    "classes": {
+      "capacitor": 13,
+      "connector": 3,
+      "crystal": 1,
+      "dcdc": 1,
+      "diode": 1,
+      "driver": 1,
+      "ic": 1,
+      "inductor": 1,
+      "led": 1,
+      "mcu": 1,
+      "mosfet": 2,
+      "opamp": 1,
+      "optocoupler": 1,
+      "pptc": 1,
+      "relay": 1,
+      "resistor": 20,
+      "shunt": 1,
+      "tvs": 1
+    },
+    "tags": [
+      "can",
+      "capacitor",
+      "connector",
+      "crystal",
+      "dcdc",
+      "diode",
+      "driver",
+      "hv",
+      "ic",
+      "inductor",
+      "led",
+      "mcu",
+      "mosfet",
+      "opamp",
+      "opto",
+      "power_supply",
+      "pptc",
+      "relay",
+      "resistor",
+      "shunt",
+      "split_ground",
+      "tvs"
+    ],
+    "rails": {
+      "3V3": 3.3,
+      "BAT+": 14.6,
+      "BAT_IN": 14.6,
+      "PACK+": 14.6
+    },
+    "netFamilies": {
+      "3V3": 1,
+      "BAT": 2,
+      "BAT_IN": 1,
+      "BOOT": 2,
+      "CANH": 1,
+      "CANL": 1,
+      "CANRX": 1,
+      "CANTX": 1,
+      "COIL": 1,
+      "DIFF_INM": 1,
+      "DIFF_INP": 1,
+      "DRV": 1,
+      "DRV_IN": 1,
+      "FB": 1,
+      "GND": 1,
+      "ISENSE": 1,
+      "ISENSE_N": 1,
+      "ISENSE_P": 1,
+      "LED_A": 1,
+      "LED_K": 1,
+      "NRST": 1,
+      "OPTO_A": 1,
+      "OPTO_EN": 1,
+      "OPTO_G": 1,
+      "OPTO_K": 1,
+      "OPTO_OUT": 1,
+      "OSCIN": 1,
+      "OSCOUT": 1,
+      "PACK": 1,
+      "SHUNT_GND": 1,
+      "SW": 1,
+      "VDIV_EN": 1,
+      "VDIV_G": 1,
+      "VDIV_SW": 1,
+      "VREF": 1,
+      "VSENSE": 1,
+      "VSENSE_ADC": 1,
+      "VSENSE_HI": 1
+    },
+    "isolatedGrounds": [
+      "SHUNT_GND"
+    ]
+  },
+  "plan": {
+    "runCount": 26,
+    "skipCount": 1,
+    "steps": [
+      {
+        "seq": 1,
+        "ruleId": "bom.cap_voltage_derating",
+        "module": "bom_margin",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备电容，判定前提成立"
+      },
+      {
+        "seq": 2,
+        "ruleId": "bom.resistor_power",
+        "module": "bom_margin",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备电阻，判定前提成立"
+      },
+      {
+        "seq": 3,
+        "ruleId": "bom.tvs_clamp",
+        "module": "bom_margin",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备TVS，判定前提成立"
+      },
+      {
+        "seq": 4,
+        "ruleId": "bom.pptc_hold_voltage",
+        "module": "bom_margin",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备自恢复保险丝，判定前提成立"
+      },
+      {
+        "seq": 5,
+        "ruleId": "bom.relay_coil_undervoltage",
+        "module": "bom_margin",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备继电器，判定前提成立"
+      },
+      {
+        "seq": 6,
+        "ruleId": "bom.ic_supply_range",
+        "module": "bom_margin",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备集成电路，判定前提成立"
+      },
+      {
+        "seq": 7,
+        "ruleId": "topology.critical_pin_unconnected",
+        "module": "topology",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备MCU，判定前提成立"
+      },
+      {
+        "seq": 8,
+        "ruleId": "topology.crystal_gnd_unconnected",
+        "module": "topology",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备晶振，判定前提成立"
+      },
+      {
+        "seq": 9,
+        "ruleId": "topology.driver_series_resistor",
+        "module": "topology",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备驱动器、MCU，判定前提成立"
+      },
+      {
+        "seq": 10,
+        "ruleId": "topology.single_pin_net",
+        "module": "topology",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "无条件适用规则"
+      },
+      {
+        "seq": 11,
+        "ruleId": "topology.duplicate_ref",
+        "module": "topology",
+        "severity": "high",
+        "decision": "run",
+        "reason": "无条件适用规则"
+      },
+      {
+        "seq": 12,
+        "ruleId": "isolation.opto_common_ground",
+        "module": "hv_isolation",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备光耦，判定前提成立"
+      },
+      {
+        "seq": 13,
+        "ruleId": "isolation.shunt_common_ground",
+        "module": "hv_isolation",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备分流电阻，判定前提成立"
+      },
+      {
+        "seq": 14,
+        "ruleId": "isolation.relay_contact_domain",
+        "module": "hv_isolation",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备继电器、高压域，判定前提成立"
+      },
+      {
+        "seq": 15,
+        "ruleId": "isolation.comm_interface_uninsulated",
+        "module": "hv_isolation",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备连接器、分流电阻，判定前提成立"
+      },
+      {
+        "seq": 16,
+        "ruleId": "isolation.hv_divider_single_resistor",
+        "module": "hv_isolation",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备高压域、电阻，判定前提成立"
+      },
+      {
+        "seq": 17,
+        "ruleId": "layout.kelvin_missing",
+        "module": "layout_si",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备分流电阻，判定前提成立"
+      },
+      {
+        "seq": 18,
+        "ruleId": "layout.diff_amp_missing",
+        "module": "layout_si",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备分流电阻、运放，判定前提成立"
+      },
+      {
+        "seq": 19,
+        "ruleId": "layout.can_termination",
+        "module": "layout_si",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备CAN 总线，判定前提成立"
+      },
+      {
+        "seq": 20,
+        "ruleId": "layout.crystal_load_caps",
+        "module": "layout_si",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备晶振，判定前提成立"
+      },
+      {
+        "seq": 21,
+        "ruleId": "layout.adc_rc_filter",
+        "module": "layout_si",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备MCU，判定前提成立"
+      },
+      {
+        "seq": 22,
+        "ruleId": "low_power.divider_always_on",
+        "module": "low_power",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备电阻，判定前提成立"
+      },
+      {
+        "seq": 23,
+        "ruleId": "low_power.led_always_on",
+        "module": "low_power",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备指示灯，判定前提成立"
+      },
+      {
+        "seq": 24,
+        "ruleId": "low_power.opto_input_always_on",
+        "module": "low_power",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备光耦，判定前提成立"
+      },
+      {
+        "seq": 25,
+        "ruleId": "low_power.relay_freewheel_missing",
+        "module": "low_power",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备继电器，判定前提成立"
+      },
+      {
+        "seq": 26,
+        "ruleId": "low_power.ldo_dropout",
+        "module": "low_power",
+        "severity": "medium",
+        "decision": "skip",
+        "reason": "板上不存在线性稳压，判定前提不成立"
+      },
+      {
+        "seq": 27,
+        "ruleId": "low_power.unused_opamp_channel",
+        "module": "low_power",
+        "severity": "low",
+        "decision": "run",
+        "reason": "板上具备运放，判定前提成立"
+      }
+    ]
+  },
+  "summary": {
+    "board": "bms-fixed-board",
+    "total": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "clusters": 0,
+    "clusterHigh": 0,
+    "modules": {},
+    "zones": {},
+    "rulesRun": 26,
+    "rulesSkipped": 1,
+    "rejectedOverrides": []
+  },
+  "clusters": [],
+  "findings": []
+}

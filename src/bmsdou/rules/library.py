@@ -57,6 +57,15 @@ class PartLibrary:
     def get(self, device_name: str, key: str, default: Any = None) -> Any:
         return self.spec(device_name).get(key, default)
 
+    def models(self, cls: str = "") -> list[str]:
+        """列出库内型号（可按类别过滤），供整改建议挑选替代型号。"""
+        out = []
+        for name, spec in self._parts.items():
+            if cls and str(spec.get("class") or "") != cls:
+                continue
+            out.append(name)
+        return sorted(out)
+
 
 _PREFIX = {
     "R": "resistor", "C": "capacitor", "L": "inductor", "D": "diode",

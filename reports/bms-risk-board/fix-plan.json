@@ -1,0 +1,435 @@
+{
+  "board": "bms-risk-board",
+  "autoOps": 3,
+  "manualOps": 25,
+  "notes": [
+    "K1 → SRD-05VDC-SL-C 未通过：换型号后仍命中 1 条（isolation.relay_contact_domain），该替代不解决问题",
+    "K1 → SRD-12VDC-SL-C 未通过：换型号后仍命中 1 条（isolation.relay_contact_domain），该替代不解决问题"
+  ],
+  "ops": [
+    {
+      "opId": "F01",
+      "kind": "replace_part",
+      "ref": "D1",
+      "action": "把 D1 由 SMBJ54A_C123823 换为 SMBJ16A（关断电压 16V 贴近 14.6V 母线，比值 1.10 落在 1.0–1.5）",
+      "ruleIds": [
+        "bom.tvs_clamp"
+      ],
+      "fromPart": "SMBJ54A_C123823",
+      "toPart": "SMBJ16A",
+      "requirement": "",
+      "basis": "TVS 关断电压应贴近系统最高工作电压，比值 1.0–1.5",
+      "verified": true,
+      "note": "干跑通过：目标 1 条结论消失，未新增结论"
+    },
+    {
+      "opId": "F02",
+      "kind": "replace_part",
+      "ref": "F1",
+      "action": "把 F1 由 nSMD075-13.2V 换为 nSMD075-33V（保持电压 33.0V ≥ 母线 14.6V）",
+      "ruleIds": [
+        "bom.pptc_hold_voltage"
+      ],
+      "fromPart": "nSMD075-13.2V",
+      "toPart": "nSMD075-33V",
+      "requirement": "",
+      "basis": "PPTC 保持电压必须高于系统最高工作电压",
+      "verified": true,
+      "note": "干跑通过：目标 1 条结论消失，未新增结论",
+      "alternatives": [
+        "JK-nSMD075/24V",
+        "1812L300/24GR"
+      ]
+    },
+    {
+      "opId": "F03",
+      "kind": "replace_part",
+      "ref": "U5",
+      "action": "把 U5 由 TJA1050T/CM,118 换为 SN65HVD230DR（供电范围 3.00–3.60V 覆盖板载 3.3V）",
+      "ruleIds": [
+        "bom.ic_supply_range"
+      ],
+      "fromPart": "TJA1050T/CM,118",
+      "toPart": "SN65HVD230DR",
+      "requirement": "",
+      "basis": "供电电压须落在数据手册推荐范围内",
+      "verified": true,
+      "note": "干跑通过：目标 1 条结论消失，未新增结论"
+    },
+    {
+      "opId": "F04",
+      "kind": "manual",
+      "ref": "C5",
+      "action": "换用耐压更高的同容值电容",
+      "ruleIds": [
+        "bom.cap_voltage_derating"
+      ],
+      "fromPart": "CL05A105KA5NQNC",
+      "toPart": "",
+      "requirement": "额定耐压 ≥ 18V（14.6V ÷ 0.8 降额），同容值同封装可容纳",
+      "basis": "电容按额定电压 80% 降额使用（电源设计通行降额惯例）",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F05",
+      "kind": "manual",
+      "ref": "J2",
+      "action": "对外通信接口加隔离收发器或隔离电源",
+      "ruleIds": [
+        "isolation.comm_interface_uninsulated"
+      ],
+      "fromPart": "B-2100S04P-A110",
+      "toPart": "",
+      "requirement": "接口地与高压回流地之间不得直连",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F06",
+      "kind": "manual",
+      "ref": "K1",
+      "action": "线圈改由母线电压驱动（配 12V 线圈）或换低压线圈型号",
+      "ruleIds": [
+        "bom.relay_coil_undervoltage"
+      ],
+      "fromPart": "SRD-05VDC-SL-C",
+      "toPart": "",
+      "requirement": "线圈电压 ≥ 额定 75%",
+      "basis": "线圈驱动电压不低于额定的 75%",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F07",
+      "kind": "manual",
+      "ref": "K1",
+      "action": "线圈两端并联续流二极管（阴极接线圈电源侧），或把驱动器 COM 接到线圈电源",
+      "ruleIds": [
+        "low_power.relay_freewheel_missing"
+      ],
+      "fromPart": "SRD-05VDC-SL-C",
+      "toPart": "",
+      "requirement": "二极管反向耐压 ≥ 2×线圈电压，正向电流 ≥ 线圈电流",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F08",
+      "kind": "manual",
+      "ref": "K1",
+      "action": "继电器触点侧与线圈侧划分隔离区并开槽",
+      "ruleIds": [
+        "isolation.relay_contact_domain"
+      ],
+      "fromPart": "SRD-05VDC-SL-C",
+      "toPart": "",
+      "requirement": "按触点工作电压留足爬电距离与电气间隙",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F09",
+      "kind": "manual",
+      "ref": "R1",
+      "action": "在分压下臂串入门控 MOS（或改高阻分压），休眠时断开分压支路",
+      "ruleIds": [
+        "low_power.divider_always_on"
+      ],
+      "fromPart": "0603WAF1001T5E",
+      "toPart": "",
+      "requirement": "休眠静态电流 ≤ 1mA；门控管漏电 ≤ 1µA",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F10",
+      "kind": "manual",
+      "ref": "R1",
+      "action": "换用更大额定功率的同类电阻，或调整阻值把支路电流降下来",
+      "ruleIds": [
+        "bom.resistor_power"
+      ],
+      "fromPart": "0603WAF1001T5E",
+      "toPart": "",
+      "requirement": "功耗 ≤ 额定 50%；0603 为 100mW，本处需 ≥320mW 或改串并联分摊",
+      "basis": "电阻功耗不超过额定 50%（降额线），超额定即超限",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F11",
+      "kind": "manual",
+      "ref": "R1",
+      "action": "高压分压上臂改为两颗及以上电阻串联",
+      "ruleIds": [
+        "isolation.hv_divider_single_resistor"
+      ],
+      "fromPart": "0603WAF1001T5E",
+      "toPart": "",
+      "requirement": "单颗承受压降 ≤ 母线 1/2；两端爬电距离按 IEC 60664-1 校核",
+      "basis": "IEC 60664-1：高压分压上臂应串联多颗电阻分摊压降",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F12",
+      "kind": "manual",
+      "ref": "R5",
+      "action": "终端电阻改为 120Ω±5%（或按节点数调整）",
+      "ruleIds": [
+        "layout.can_termination"
+      ],
+      "fromPart": "0603WAF1000T5E",
+      "toPart": "",
+      "requirement": "阻值 114–126Ω，功率 ≥ 0.25W",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F13",
+      "kind": "manual",
+      "ref": "R6",
+      "action": "光耦输入侧串入门控开关，或改为由 GPIO 直接驱动",
+      "ruleIds": [
+        "low_power.opto_input_always_on"
+      ],
+      "fromPart": "0603WAF4701T5E",
+      "toPart": "",
+      "requirement": "关断时输入侧电流 ≤ 10µA",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F14",
+      "kind": "manual",
+      "ref": "R8",
+      "action": "换用更大额定功率的同类电阻，或调整阻值把支路电流降下来",
+      "ruleIds": [
+        "bom.resistor_power"
+      ],
+      "fromPart": "0603WAF1001T5E",
+      "toPart": "",
+      "requirement": "功耗 ≤ 额定 50%；0603 为 100mW，本处需 ≥320mW 或改串并联分摊",
+      "basis": "电阻功耗不超过额定 50%（降额线），超额定即超限",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F15",
+      "kind": "manual",
+      "ref": "R8",
+      "action": "指示灯改由 MCU GPIO 经三极管/MOS 驱动，禁止直挂母线",
+      "ruleIds": [
+        "low_power.led_always_on"
+      ],
+      "fromPart": "0603WAF1001T5E",
+      "toPart": "",
+      "requirement": "单灯电流 ≤ 5mA，关断漏电 ≤ 1µA",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F16",
+      "kind": "manual",
+      "ref": "Rs",
+      "action": "采样回流拆为独立 SHUNT_GND，经 0Ω 单点接到系统地（星型接地）",
+      "ruleIds": [
+        "isolation.shunt_common_ground"
+      ],
+      "fromPart": "RLM25FEER005",
+      "toPart": "",
+      "requirement": "功率回流与 MCU 地分离，单点汇合",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F17",
+      "kind": "manual",
+      "ref": "Rs",
+      "action": "分流电阻改四端开尔文接法，采样从 sense 脚单独引线",
+      "ruleIds": [
+        "layout.kelvin_missing"
+      ],
+      "fromPart": "RLM25FEER005",
+      "toPart": "",
+      "requirement": "采样线与功率铜箔分离，采样点位于焊盘内缘",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F18",
+      "kind": "manual",
+      "ref": "U1",
+      "action": "补齐关键引脚处理：复位脚上拉 + 电容、BOOT 脚按启动模式下拉/上拉、驱动器 COM 接线圈电源、收发器模式脚固定电平",
+      "ruleIds": [
+        "topology.critical_pin_unconnected"
+      ],
+      "fromPart": "STM32F103C8T6",
+      "toPart": "",
+      "requirement": "按器件数据手册应用笔记配置，不得悬空",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F19",
+      "kind": "manual",
+      "ref": "U1",
+      "action": "ADC 采样线串入 RC 低通（典型 1kΩ + 100nF）",
+      "ruleIds": [
+        "layout.adc_rc_filter"
+      ],
+      "fromPart": "STM32F103C8T6",
+      "toPart": "",
+      "requirement": "截止频率 ≥ 10× 采样率，电阻 ≤ 10kΩ",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F20",
+      "kind": "manual",
+      "ref": "U1",
+      "action": "MCU 与驱动器输入之间串入 1kΩ 限流电阻",
+      "ruleIds": [
+        "topology.driver_series_resistor"
+      ],
+      "fromPart": "STM32F103C8T6",
+      "toPart": "",
+      "requirement": "阻值 470Ω–2.2kΩ",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F21",
+      "kind": "manual",
+      "ref": "U2",
+      "action": "母线取电改用同步 buck（如 TPS54302），或降低 LDO 输入电压",
+      "ruleIds": [
+        "low_power.ldo_dropout"
+      ],
+      "fromPart": "AMS1117-3.3_C6186",
+      "toPart": "",
+      "requirement": "压差 ≤ 5V；效率 ≥ 80%",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F22",
+      "kind": "manual",
+      "ref": "U3",
+      "action": "运放输入端加差分网络（匹配电阻 + 差分电容）",
+      "ruleIds": [
+        "layout.diff_amp_missing"
+      ],
+      "fromPart": "LM358DR2G",
+      "toPart": "",
+      "requirement": "电阻配对误差 ≤ 0.1%，共模抑制 ≥ 60dB",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F23",
+      "kind": "manual",
+      "ref": "U3",
+      "action": "未用通道按跟随器处理：IN+ 接地、IN- 接 OUT",
+      "ruleIds": [
+        "low_power.unused_opamp_channel"
+      ],
+      "fromPart": "LM358DR2G",
+      "toPart": "",
+      "requirement": "输入固定电平，输出不悬空",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F24",
+      "kind": "manual",
+      "ref": "U4",
+      "action": "光耦输出侧改用独立地，两侧地只在隔离栅外单点汇合",
+      "ruleIds": [
+        "isolation.opto_common_ground"
+      ],
+      "fromPart": "PC817SB",
+      "toPart": "",
+      "requirement": "IEC 60664-1 电气间隙/爬电距离按工作电压查表满足",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F25",
+      "kind": "manual",
+      "ref": "U5",
+      "action": "补齐关键引脚处理：复位脚上拉 + 电容、BOOT 脚按启动模式下拉/上拉、驱动器 COM 接线圈电源、收发器模式脚固定电平",
+      "ruleIds": [
+        "topology.critical_pin_unconnected"
+      ],
+      "fromPart": "TJA1050T/CM,118",
+      "toPart": "",
+      "requirement": "按器件数据手册应用笔记配置，不得悬空",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F26",
+      "kind": "manual",
+      "ref": "U6",
+      "action": "补齐关键引脚处理：复位脚上拉 + 电容、BOOT 脚按启动模式下拉/上拉、驱动器 COM 接线圈电源、收发器模式脚固定电平",
+      "ruleIds": [
+        "topology.critical_pin_unconnected"
+      ],
+      "fromPart": "ULN2003ADR",
+      "toPart": "",
+      "requirement": "按器件数据手册应用笔记配置，不得悬空",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F27",
+      "kind": "manual",
+      "ref": "Y1",
+      "action": "晶振两脚各配一颗对地负载电容",
+      "ruleIds": [
+        "layout.crystal_load_caps"
+      ],
+      "fromPart": "3225-8.00-10-10-10/A",
+      "toPart": "",
+      "requirement": "按 CL 计算容值：C = 2×(CL − Cstray)",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    },
+    {
+      "opId": "F28",
+      "kind": "manual",
+      "ref": "Y1",
+      "action": "晶振外壳地脚接到地",
+      "ruleIds": [
+        "topology.crystal_gnd_unconnected"
+      ],
+      "fromPart": "3225-8.00-10-10-10/A",
+      "toPart": "",
+      "requirement": "两脚均接地，就近单点",
+      "basis": "按规则机理文档 docs/rules/ 对应条目",
+      "verified": false,
+      "note": "结构 / 参数变更，需工程师在原理图上人工执行"
+    }
+  ]
+}

@@ -11,8 +11,8 @@
 |---|---|---|---|
 | 1 | 五大规则模块 | BOM 裕量 / 拓扑网表 / 高压隔离 / 布局 SI / 低功耗通路，各自可运行，规则 YAML 可配置 | ✅ 27 条规则 |
 | 2 | 证据链反幻觉架构 | 每条风险结论携带证据对象（器件参数/网络名/坐标/数值）+ 复现命令；LLM 不下裸结论 | ✅ 规则层已落实 |
-| 3 | EDA 真实接入 | 全链路走真实 `lceda-pro` CLI + `.eprj3`，`format validate` 通过，无预设假结果 | ⬜ |
-| 4 | 可运行测试案例 | ≥3 个，含安装步骤 / 运行命令 / 预期结果 | ⬜ |
+| 3 | EDA 真实接入 | 全链路走真实 `lceda-pro` CLI + `.eprj3`，`format validate` 通过，无预设假结果 | ✅ 在线读板 + 真机回写均跑通（`reports/bms-risk-board/apply-log.json`） |
+| 4 | 可运行测试案例 | ≥3 个，含安装步骤 / 运行命令 / 预期结果 | ✅ 见 `docs/quickstart.md`（555 练习板 / 风险版 / 整改版） |
 | 5 | 风险版检出率 | ≥95%（ground-truth 埋点 ≥20，评测脚本核算） | ✅ 96.4%（27/28） |
 | 6 | 误报率 | ≤10% | ✅ 0.0%（0/31） |
 | 7 | 整改版清零率 | 100% | ✅ 100%（0 条结论） |
@@ -45,7 +45,22 @@ python -m bmsdou.rules.selftest
 
 # 对双板 ground-truth 核算真实指标（检出率 / 误报率 / 清零率）
 python -m bmsdou.evaluate
+
+# 审查（Agent 调度 → 规则判定 → 坐标定位 → 聚簇 → 双格式报告）
+set PYTHONPATH=src
+python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --out reports/bms-risk-board
+
+# 单条规则证据回放（只打印，不覆盖整板报告）
+python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.opto_common_ground
+
+# 整改计划（干跑验证）与真机回写
+python -m bmsdou fix boards/bms-risk-board/ground-truth-manifest.json \
+  --plan-out reports/bms-risk-board/fix-plan.json --plan-md reports/bms-risk-board/fix-plan.md
+python -m bmsdou fix boards/bms-risk-board/ground-truth-manifest.json \
+  --apply build/fixdemo/bms-risk-board.eprj3 --log reports/bms-risk-board/apply-log.json
 ```
+
+三个可运行案例（含安装、命令与预期输出）见 [`docs/quickstart.md`](docs/quickstart.md)。
 
 ## 目录结构
 
@@ -53,6 +68,10 @@ python -m bmsdou.evaluate
 repo/
   docs/
     roadmap.md          开发路线图（阶段计划 + 测试门）
+    agent.md            阶段 4：调度 / 定位 / 聚簇口径
+    report-format.md    阶段 4：报告字段与证据链格式
+    fix-flow.md         阶段 4：整改计划 + 干跑验证 + 真机回写流程
+    quickstart.md       三个可运行案例（安装 / 命令 / 预期输出）
     rules/              五大规则模块机理文档（阶段 3）
     multi-model.md      多模型实测记录（阶段 5）
   boards/               .eprj3 演示工程：风险版 / 整改版 + ground-truth manifest
@@ -62,6 +81,10 @@ repo/
     models.py           结构化数据模型（器件 / 网络 / 引脚 / 走线 / 图页）
     parser/             工程索引解析、manifest 基线解析、在线回读解析
     rules/              规则引擎（阶段 3R）：器件库 / 电路分析底座 / 证据模型 / 优先级链 / 五大模块
+    agent/              阶段 4：画像 / 调度 / 坐标定位 / 风险聚类 / 审查编排
+    report/             阶段 4：Markdown + JSON 双格式报告
+    fix/                阶段 4：整改计划 / 干跑验证 / 真机回写与回读校验
+    cli/main.py         命令行入口：review / fix / doctor
     evaluate.py         双板指标评测脚本（检出率 / 误报率 / 清零率）
     errors.py           异常三件套：缺失 / 损坏 / 版本不容 + CLI 不可用 / 会话失效 / 超时
   tests/                单测（模型 / 索引 / manifest / CLI 信封 / 在线解析 / 规则引擎）

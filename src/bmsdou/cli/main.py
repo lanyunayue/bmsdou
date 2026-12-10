@@ -1,0 +1,193 @@
+# -*- coding: utf-8 -*-
+"""阶段 4 · 命令行入口。
+
+    python -m bmsdou review <board> --out reports/        # 出一份审查报告（含调度日志）
+    python -m bmsdou fix <board> --plan-out plan.json     # 生成整改计划（含干跑验证）
+    python -m bmsdou fix <board> --apply <工程.eprj3>     # 走 CLI 回写 + 回读复查
+    python -m bmsdou doctor                               # CLI 版本握手
+
+`<board>` 可以是 ground-truth manifest，也可以是 `.eprj3` 工程（自动走 CLI 在线回读）。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from typing import Any, Optional
+
+from .. import __version__
+from ..agent.review import ReviewResult, build_review
+from ..errors import BmsdouError
+from ..fix.apply import apply_plan, preview, render_apply_markdown, write_apply_log
+from ..fix.plan import FixPlan, build_plan
+from ..report.markdown import write_reports
+from ..rules.config import RuleConfig
+
+DEFAULT_CONFIG = os.path.join(os.path.dirname(os.path.dirname(__file__)),
+                              "rules", "config.yaml")
+
+
+def _load(path: str, client_cfg: Optional[dict[str, Any]] = None) -> Any:
+    """按扩展名选解析路径：manifest 走离线，.eprj3 走 CLI 在线回读。"""
+    if path.lower().endswith(".manifest.json") or path.lower().endswith(".json"):
+        from ..parser.manifest import parse_manifest
+        return parse_manifest(path)
+    if path.lower().endswith(".eprj3"):
+        return _load_online(path, client_cfg or {})
+    raise BmsdouError("无法识别的输入：%s（支持 ground-truth manifest 或 .eprj3）"
+                      % path, {"path": path})
+
+
+def _load_online(path: str, cfg: dict[str, Any]) -> Any:
+    from ..cli.client import DEFAULT_EXE, EdaClient
+    from ..fix.apply import probe_project
+    from ..parser.schematic import read_board_online
+
+    client = EdaClient(cfg.get("exe") or DEFAULT_EXE, timeout=int(cfg.get("timeout", 180)))
+    session = client.open(path)
+    try:
+        probe = probe_project(client, session, timeout=int(cfg.get("timeout", 180)))
+        if not probe or probe.get("ok") is False:
+            raise BmsdouError("工程探测失败：%s" % (probe or {}).get("error"))
+        page = (probe.get("pages") or [])[0]
+        return read_board_online(
+            client, session, project_id=probe["projectId"],
+            schematic=page["schematic"], page=page["page"],
+            page_uuid=page["pageUuid"], page_w=page["width"],
+            page_h=page["height"], board_name=os.path.basename(path))
+    finally:
+        try:
+            client.session_close(session)
+        except BmsdouError:
+            pass
+
+
+def cmd_review(args: argparse.Namespace) -> int:
+    config = RuleConfig.load(args.config or DEFAULT_CONFIG)
+    board = _load(args.board, {"exe": args.exe, "timeout": args.timeout})
+    command = "python -m bmsdou review %s --rule {rule}" % args.board
+    result = build_review(board, config=config, command=command)
+
+    # 单规则回放：只打印指定规则的结论，不覆盖整板报告。
+    if args.rule:
+        wanted = set(args.rule)
+        items = [i for i in result.located if i.finding.rule_id in wanted]
+        unknown = wanted - {i.finding.rule_id for i in result.located}
+        print("规则回放：%s" % "、".join(sorted(wanted)))
+        print("命中 %d 条" % len(items))
+        for item in items:
+            f, loc = item.finding, item.location
+            print("  [%s] %s" % (f.severity, f.title))
+            print("    位置 %s 区（%s）%s.%s 网络 %s"
+                  % (loc.zone, loc.zoneLabel, loc.ref, loc.pin, loc.net or "-"))
+            print("    判定 %s" % f.message)
+            for ev in f.evidences:
+                if ev.command:
+                    print("    复现 %s" % ev.command)
+                    break
+        if unknown and not items:
+            print("（该规则在本板上未命中，可能被调度跳过或本板无此类风险）")
+        return 0 if items else 2
+
+    outdir = args.out or os.path.join("reports", result.profile.name)
+    paths = write_reports(result, outdir, meta={
+        "source": "CLI 在线回读" if args.board.lower().endswith(".eprj3")
+        else "ground-truth manifest（离线结构化数据）",
+        "generated_at": time.strftime("%Y-%m-%d %H:%M"),
+        "version": "bmsdou %s" % __version__,
+        "command": "python -m bmsdou review %s --out %s" % (args.board, outdir),
+    })
+    s = result.summary()
+    print("板 %s：结论 %d 条（高 %d / 中 %d / 低 %d），风险簇 %d 个；规则 %d 跑 / %d 跳"
+          % (s["board"], s["total"], s["high"], s["medium"], s["low"],
+             s["clusters"], s["rulesRun"], s["rulesSkipped"]))
+    print("报告：%s" % paths["markdown"])
+    print("机读：%s" % paths["json"])
+    if s["rejectedOverrides"]:
+        print("配置越权已拦截：%s" % "；".join(s["rejectedOverrides"]))
+    return 0 if s["total"] == 0 or s["high"] == 0 else 2
+
+
+def cmd_fix(args: argparse.Namespace) -> int:
+    config = RuleConfig.load(args.config or DEFAULT_CONFIG)
+    board = _load(args.board, {"exe": args.exe, "timeout": args.timeout})
+    result = build_review(board, config=config,
+                          command="python -m bmsdou fix %s" % args.board)
+    plan = build_plan(result, board, config=config)
+    if args.plan_out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.plan_out)) or ".", exist_ok=True)
+        with open(args.plan_out, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(plan.to_dict(), f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print("整改计划：%s" % args.plan_out)
+    print(preview(plan))
+    if args.plan_md:
+        with open(args.plan_md, "w", encoding="utf-8", newline="\n") as f:
+            f.write(plan.to_markdown())
+        print("整改清单：%s" % args.plan_md)
+    if not args.apply:
+        return 0
+
+    report = apply_plan(plan, args.apply, exe=args.exe, config=config,
+                        timeout=args.timeout)
+    log_path = args.log or os.path.join("reports", "apply-log.json")
+    write_apply_log(report, log_path)
+    print(render_apply_markdown(report))
+    print("执行日志：%s" % log_path)
+    return 0 if report.failed_count == 0 and not report.errors else 3
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    from ..cli.client import DEFAULT_EXE, EdaClient
+    client = EdaClient(args.exe or DEFAULT_EXE, timeout=60)
+    try:
+        cap = client.handshake()
+    except BmsdouError as exc:
+        print("握手失败：%s" % exc)
+        return 1
+    print("connected=%s versionMatch=%s bridge=%s mode=%s"
+          % (cap.connected, cap.version_match, cap.bridge_version, cap.mode))
+    for note in cap.notes:
+        print("note: %s" % note)
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="bmsdou",
+                                description="BMS 继电器采集板设计风险前置筛查")
+    p.add_argument("--version", action="version", version="bmsdou %s" % __version__)
+    p.add_argument("--exe", default="", help="lceda-pro 可执行文件路径")
+    p.add_argument("--timeout", type=int, default=180)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    r = sub.add_parser("review", help="审查一块板并出报告")
+    r.add_argument("board", help="ground-truth manifest 或 .eprj3")
+    r.add_argument("--out", default="", help="报告输出目录")
+    r.add_argument("--rule", action="append", default=[],
+                   help="只回放指定规则（可重复），用于证据回放")
+    r.add_argument("--config", default="", help="规则配置 YAML")
+    r.set_defaults(func=cmd_review)
+
+    f = sub.add_parser("fix", help="生成整改计划，可选 CLI 回写")
+    f.add_argument("board", help="ground-truth manifest 或 .eprj3")
+    f.add_argument("--plan-out", default="", help="计划 JSON 输出路径")
+    f.add_argument("--plan-md", default="", help="整改清单 Markdown 输出路径")
+    f.add_argument("--apply", default="", help="要回写的 .eprj3 工程路径")
+    f.add_argument("--log", default="", help="回写执行日志路径")
+    f.add_argument("--config", default="", help="规则配置 YAML")
+    f.set_defaults(func=cmd_fix)
+
+    d = sub.add_parser("doctor", help="CLI 版本握手")
+    d.set_defaults(func=cmd_doctor)
+    return p
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return args.func(args)
+    except BmsdouError as exc:
+        print("错误：%s" % exc, file=sys.stderr)
+        return 1

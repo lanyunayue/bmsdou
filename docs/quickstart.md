@@ -1,0 +1,72 @@
+# 快速上手与三个测试案例
+
+> 阶段 4 ｜ 环境：Windows + Python 3.13 + 嘉立创 EDA 专业版 4.1.126（HALF_OFFLINE）
+
+## 安装
+
+```bash
+git clone https://github.com/lanyunayue/bmsdou.git
+cd bmsdou
+pip install -r requirements.txt          # 只要 PyYAML
+set PYTHONPATH=src                       # PowerShell: $env:PYTHONPATH="src"
+python -m bmsdou doctor                  # 版本握手，connected: true
+```
+
+## 案例一：555 呼吸灯练习板（最小闭环）
+
+```bash
+python -m bmsdou review internal/practice/555-practice.eprj3 --out build/case1
+```
+
+预期：读取 10 器件 / 7 网络，能出报告；板上没有 BMS 特征，大量规则按适用性跳过并写明理由
+——这条用来验「跳过必须给理由」，不是验检出率。
+
+## 案例二：BMS 风险版（27 器件，28 条埋点）
+
+```bash
+python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --out reports/bms-risk-board
+```
+
+预期输出：
+
+```
+板 bms-risk-board：结论 31 条（高 15 / 中 15 / 低 1），风险簇 17 个；规则 27 跑 / 0 跳
+```
+
+与真实埋点比对：检出率 96.4%（27/28，B1 判为图纸不可判）、误报率 0.0%（0/31）。
+退出码 2（存在高危）。
+
+单条回放：
+
+```bash
+python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.opto_common_ground
+```
+
+## 案例三：BMS 整改版（52 器件，28 条整改）
+
+```bash
+python -m bmsdou review boards/bms-fixed-board/ground-truth-manifest.json --out reports/bms-fixed-board
+```
+
+预期输出：
+
+```
+板 bms-fixed-board：结论 0 条（高 0 / 中 0 / 低 0），风险簇 0 个；规则 26 跑 / 1 跳
+```
+
+清零率 100%：28 条整改全部生效，且没有把规则关掉充数（27 条规则里 26 条照跑）。
+
+## 附：整改计划与真机回写
+
+```bash
+# 只出计划（干跑验证，不动工程）
+python -m bmsdou fix boards/bms-risk-board/ground-truth-manifest.json \
+  --plan-out reports/bms-risk-board/fix-plan.json --plan-md reports/bms-risk-board/fix-plan.md
+
+# 在工程副本上真机回写（先整目录复制，.eprj3 只是索引文件）
+python -m bmsdou fix boards/bms-risk-board/ground-truth-manifest.json \
+  --apply build/fixdemo/bms-risk-board.eprj3 --log reports/bms-risk-board/apply-log.json
+```
+
+预期：3 条自动项里 D1 换型成功并回读校验；F1、U5 因 EDA 符号几何校验被拒，自动降级人工，
+拒绝原因逐条写进日志。退出码 3 表示有失败项（预期行为，不是崩溃）。

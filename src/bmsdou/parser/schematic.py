@@ -22,6 +22,16 @@ JS_READ_COMPONENTS = """
 const A = __CLI__.args;
 const ID = {projectId: A.projectId, schematicName: A.schematic, pageName: A.page};
 const out = {ok: true, components: {}};
+// 画布里器件名常是表达式（如 "={Manufacturer Part}"），必须按优先级取真实型号
+function pickName(props, c, detail) {
+  const cand = [props["Manufacturer Part"], props["Supplier Part"],
+                props.DeviceName, props["Device Name"], c.name, detail.name];
+  for (const v of cand) {
+    const s = (v === null || v === undefined) ? "" : String(v).trim();
+    if (s && s.charAt(0) !== "=") { return s; }
+  }
+  return "";
+}
 try {
   // 文档激活存在竞态：openDocument 返回标签 ≠ 画布就绪，枚举前重试激活等待
   let comps = [];
@@ -52,7 +62,8 @@ try {
     }
     out.components[pid] = {
       designator: props.Designator || c.designator || "",
-      deviceName: c.name || detail.name || props.DeviceName || props["Device Name"] || "",
+      deviceName: pickName(props, c, detail),
+      lcsc: String(props["Supplier Part"] || ""),
       x: (c.x !== undefined ? c.x : detail.x),
       y: (c.y !== undefined ? c.y : detail.y),
       rotation: c.rotation || detail.rotation || 0,
@@ -178,6 +189,7 @@ def read_board_online(client: Any, session: str, *, project_id: str, schematic: 
             rotation=int(rc.get("rotation") or 0), mirror=bool(rc.get("mirror")),
             pins=pins, primitive_id=_pid,
             library_uuid=str(props.get("libraryUuid") or ""),
+            lcsc=str(rc.get("lcsc") or ""),
         ))
 
     if not components:

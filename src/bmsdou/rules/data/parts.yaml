@@ -24,36 +24,38 @@
 
 parts:
   # ---- 电阻 ----
-  "0603WAF1001T5E": {class: resistor, resistance: 1000, power_rating: 0.1}
-  "0603WAF1002T5E": {class: resistor, resistance: 10000, power_rating: 0.1}
-  "0603WAF4701T5E": {class: resistor, resistance: 4700, power_rating: 0.1}
-  "0603WAF1000T5E": {class: resistor, resistance: 100, power_rating: 0.1}
-  "RC0603JR-070RL": {class: resistor, resistance: 0.0, power_rating: 0.1}
-  "RMC06032.2K1%N": {class: resistor, resistance: 2200, power_rating: 0.1}
-  "ETCR0603F120RK9": {class: resistor, resistance: 120, power_rating: 0.1}
+  "0603WAF1001T5E": {pins: 2, class: resistor, resistance: 1000, power_rating: 0.1}
+  "0603WAF1002T5E": {pins: 2, class: resistor, resistance: 10000, power_rating: 0.1}
+  "0603WAF4701T5E": {pins: 2, class: resistor, resistance: 4700, power_rating: 0.1}
+  "0603WAF1000T5E": {pins: 2, class: resistor, resistance: 100, power_rating: 0.1}
+  "RC0603JR-070RL": {pins: 2, class: resistor, resistance: 0.0, power_rating: 0.1}
+  "RMC06032.2K1%N": {pins: 2, class: resistor, resistance: 2200, power_rating: 0.1}
+  "ETCR0603F120RK9": {pins: 2, class: resistor, resistance: 120, power_rating: 0.1}
 
   # ---- 分流电阻 ----
-  "RLM25FEER005": {class: shunt, resistance: 0.005, power_rating: 2.0}
-  "WSL36375L000FEA": {class: shunt, resistance: 0.005, power_rating: 3.0,
+  "RLM25FEER005": {pins: 2, class: shunt, resistance: 0.005, power_rating: 2.0}
+  "WSL36375L000FEA": {pins: 4, class: shunt, resistance: 0.005, power_rating: 3.0,
                       sense_pins: ["3", "4"]}
 
   # ---- 电容 ----
-  "CL05A105KA5NQNC": {class: capacitor, capacitance: 0.000001, voltage_rating: 16}
-  "CL21A106KAYNNNE": {class: capacitor, capacitance: 0.00001, voltage_rating: 25}
-  "CL21B104KCFNNNE": {class: capacitor, capacitance: 0.0000001, voltage_rating: 50}
-  "CC0603KRX7R9BB104": {class: capacitor, capacitance: 0.0000001, voltage_rating: 50}
-  "CL10C220JB8NNNC": {class: capacitor, capacitance: 0.000000000022, voltage_rating: 50}
-  "CV1808X7R2KV102KN": {class: capacitor, capacitance: 0.000000001, voltage_rating: 2000}
+  "CL05A105KA5NQNC": {pins: 2, class: capacitor, capacitance: 0.000001, voltage_rating: 16}
+  "CL21A106KAYNNNE": {pins: 2, class: capacitor, capacitance: 0.00001, voltage_rating: 25}
+  "CL21B104KCFNNNE": {pins: 2, class: capacitor, capacitance: 0.0000001, voltage_rating: 50}
+  "CC0603KRX7R9BB104": {pins: 2, class: capacitor, capacitance: 0.0000001, voltage_rating: 50}
+  "CL10C220JB8NNNC": {pins: 2, class: capacitor, capacitance: 0.000000000022, voltage_rating: 50}
+  "CV1808X7R2KV102KN": {pins: 2, class: capacitor, capacitance: 0.000000001, voltage_rating: 2000}
 
   # ---- 二极管 / 指示灯 / TVS ----
-  "SMBJ54A": {class: tvs, vbr: 54}
-  "SMBJ16A": {class: tvs, vbr: 16}
-  "KT-0603R": {class: led, vf: 2.0}
-  "1N4148W": {class: diode, vf: 0.7}
+  "SMBJ54A": {pins: 2, class: tvs, vbr: 54}
+  "SMBJ16A": {pins: 2, class: tvs, vbr: 16}
+  "KT-0603R": {pins: 2, class: led, vf: 2.0}
+  "1N4148W": {pins: 2, class: diode, vf: 0.7}
 
   # ---- 自恢复保险丝 ----
-  "nSMD075-13.2V": {class: pptc, hold_voltage: 13.2}
-  "1812L300/24GR": {class: pptc, hold_voltage: 24}
+  "nSMD075-13.2V": {pins: 2, class: pptc, hold_voltage: 13.2, hold_current: 0.75}
+  "1812L300/24GR": {pins: 2, class: pptc, hold_voltage: 24, hold_current: 3.0}
+  "JK-nSMD075/24V": {pins: 2, class: pptc, hold_voltage: 24, hold_current: 0.75}
+  "nSMD075-33V": {pins: 2, class: pptc, hold_voltage: 33, hold_current: 0.75}
 
   # ---- 继电器 ----
   "SRD-05VDC-SL-C": {class: relay, coil_voltage: 5, coil_pins: ["1", "2"],
@@ -62,17 +64,17 @@ parts:
                      contact_pins: ["3", "4"]}
 
   # ---- IC ----
-  "TJA1050T/CM,118": {class: ic, supply_min: 4.75, supply_max: 5.25}
-  "SN65HVD230DR": {class: ic, supply_min: 3.0, supply_max: 3.6}
-  "STM32F103C8T6": {class: mcu, supply_min: 2.0, supply_max: 3.6}
-  "AMS1117-3.3": {class: ldo, vout: 3.3, dropout: 1.3, supply_max: 15}
-  "TPS54302DDCR": {class: dcdc, vout: 3.3, supply_min: 4.5, supply_max: 28}
-  "LM358DR2G": {class: opamp, channels: 2, supply_min: 3.0, supply_max: 32}
-  "ULN2003ADR": {class: driver, channels: 7}
-  "PC817SB": {class: optocoupler}
-  "3225-8.00-10-10-10/A": {class: crystal, load_caps: 2}
+  "TJA1050T/CM,118": {pins: 8, class: ic, supply_min: 4.75, supply_max: 5.25}
+  "SN65HVD230DR": {pins: 8, class: ic, supply_min: 3.0, supply_max: 3.6}
+  "STM32F103C8T6": {pins: 48, class: mcu, supply_min: 2.0, supply_max: 3.6}
+  "AMS1117-3.3": {pins: 4, class: ldo, vout: 3.3, dropout: 1.3, supply_max: 15}
+  "TPS54302DDCR": {pins: 6, class: dcdc, vout: 3.3, supply_min: 4.5, supply_max: 28}
+  "LM358DR2G": {pins: 8, class: opamp, channels: 2, supply_min: 3.0, supply_max: 32}
+  "ULN2003ADR": {pins: 16, class: driver, channels: 7}
+  "PC817SB": {pins: 4, class: optocoupler}
+  "3225-8.00-10-10-10/A": {pins: 4, class: crystal, load_caps: 2}
 
   # ---- 其它 ----
-  "[JLCSMT]-AO3400A": {class: mosfet}
-  "KF301R-5.0-2P": {class: connector}
-  "B-2100S04P-A110": {class: connector}
+  "[JLCSMT]-AO3400A": {pins: 3, class: mosfet}
+  "KF301R-5.0-2P": {pins: 2, class: connector}
+  "B-2100S04P-A110": {pins: 4, class: connector}

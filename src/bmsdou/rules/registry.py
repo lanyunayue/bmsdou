@@ -72,7 +72,7 @@ class RuleContext:
         self.thresholds: dict[str, Any] = dict(thresholds or {})
         self.part_spec: dict[str, Any] = dict(part_spec or {})
         # 复现命令模板：{board} 板名、{rule} 规则 id，由引擎在汇总时回填。
-        self.command: str = command or "bmsdou check {board} --rule {rule}"
+        self.command: str = command or "python -m bmsdou review {board} --rule {rule}"
         if library is None:
             from .library import default_library
             library = default_library()

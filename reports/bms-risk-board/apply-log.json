@@ -1,0 +1,61 @@
+{
+  "project": "D:\\bmsdou\\build\\fixdemo\\bms-risk-board.eprj3",
+  "board": "bms-risk-board.eprj3",
+  "started": "2026-12-10 11:40:15",
+  "finished": "2026-12-10 11:40:49",
+  "applied": 1,
+  "failed": 2,
+  "entries": [
+    {
+      "opId": "F01",
+      "ref": "D1",
+      "target": "SMBJ16A",
+      "ok": true,
+      "before": "SMBJ54A",
+      "after": "SMBJ16A"
+    },
+    {
+      "opId": "F02",
+      "ref": "F1",
+      "target": "nSMD075-33V",
+      "ok": false,
+      "before": "nSMD075-13.2V",
+      "after": "",
+      "rejectedBy": "eda_symbol_geometry",
+      "attempts": [
+        "nSMD075-33V: REPLACE_REJECTED 符号外框宽度偏差超过 5%（当前 31，目标 21）（目标器件 libraryUuid=0819f05c4eef4c71ace90d822a990e87 name=nSMD075-33V，当前器件 primitiveId=3e0a098350db6d0b）",
+        "JK-nSMD075/24V: REPLACE_REJECTED 符号外框宽度偏差超过 5%（当前 31，目标 21）（目标器件 libraryUuid=0819f05c4eef4c71ace90d822a990e87 name=JK-nSMD075/24V，当前器件 primitiveId=3e0a098350db6d0b）",
+        "1812L300/24GR: REPLACE_REJECTED 符号外框宽度偏差超过 5%（当前 31，目标 21）（目标器件 libraryUuid=0819f05c4eef4c71ace90d822a990e87 name=1812L300/24GR，当前器件 primitiveId=3e0a098350db6d0b）"
+      ],
+      "error": "replace 失败: {\"code\":\"REPLACE_REJECTED\",\"message\":\"符号外框宽度偏差超过 5%（当前 31，目标 21）（目标器件 libraryUuid=0819f05c4eef4c71ace90d822a990e87 name=1812L300/24GR，当前器件 primitiveId=3e0a098350db6d0b）\"}"
+    },
+    {
+      "opId": "F03",
+      "ref": "U5",
+      "target": "SN65HVD230DR",
+      "ok": false,
+      "before": "TJA1050T/CM,118",
+      "after": "",
+      "rejectedBy": "eda_symbol_geometry",
+      "attempts": [
+        "SN65HVD230DR: REPLACE_REJECTED 引脚 1 相对坐标偏差超过 5%（目标器件 libraryUuid=0819f05c4eef4c71ace90d822a990e87 name=SN65HVD230DR，当前器件 primitiveId=dcc0078acce45e02）"
+      ],
+      "error": "replace 失败: {\"code\":\"REPLACE_REJECTED\",\"message\":\"引脚 1 相对坐标偏差超过 5%（目标器件 libraryUuid=0819f05c4eef4c71ace90d822a990e87 name=SN65HVD230DR，当前器件 primitiveId=dcc0078acce45e02）\"}"
+    }
+  ],
+  "errors": [],
+  "before": {
+    "total": 31,
+    "high": 15,
+    "medium": 15,
+    "low": 1,
+    "clusters": 17
+  },
+  "after": {
+    "total": 30,
+    "high": 14,
+    "medium": 15,
+    "low": 1,
+    "clusters": 17
+  }
+}

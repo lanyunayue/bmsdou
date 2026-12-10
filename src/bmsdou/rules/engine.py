@@ -34,6 +34,17 @@ class RuleEngine:
     def descriptors(self) -> list[RuleDescriptor]:
         return list(self._rules)
 
+    def select(self, descriptors: list[RuleDescriptor]) -> None:
+        """按调度结果裁剪执行队列（阶段 4 调度层使用）。
+
+        只影响本次执行哪些规则，不改规则内容、不改配置、不改优先级链。
+        """
+        known = {d.spec.rule_id for d in self._rules}
+        unknown = [d.spec.rule_id for d in descriptors if d.spec.rule_id not in known]
+        if unknown:
+            raise ValueError("调度结果含未注册规则: %s" % unknown)
+        self._rules = list(descriptors)
+
     def run(self, board: Any) -> list[Finding]:
         findings: list[Finding] = []
         board_name = getattr(board, "name", "") or "<board>"

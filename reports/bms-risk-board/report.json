@@ -1,0 +1,1855 @@
+{
+  "stage": "4",
+  "profile": {
+    "name": "bms-risk-board",
+    "componentCount": 27,
+    "netCount": 19,
+    "pinCount": 137,
+    "noConnectCount": 52,
+    "page": {
+      "width": 1170.0,
+      "height": 825.0
+    },
+    "classes": {
+      "capacitor": 6,
+      "connector": 3,
+      "crystal": 1,
+      "driver": 1,
+      "ic": 1,
+      "ldo": 1,
+      "led": 1,
+      "mcu": 1,
+      "opamp": 1,
+      "optocoupler": 1,
+      "pptc": 1,
+      "relay": 1,
+      "resistor": 6,
+      "shunt": 1,
+      "tvs": 1
+    },
+    "tags": [
+      "can",
+      "capacitor",
+      "connector",
+      "crystal",
+      "driver",
+      "hv",
+      "ic",
+      "ldo",
+      "led",
+      "mcu",
+      "opamp",
+      "opto",
+      "power_supply",
+      "pptc",
+      "relay",
+      "resistor",
+      "shunt",
+      "tvs"
+    ],
+    "rails": {
+      "3V3": 3.3,
+      "BAT+": 14.6,
+      "BAT_IN": 14.6,
+      "PACK+": 14.6
+    },
+    "netFamilies": {
+      "3V3": 1,
+      "BAT": 2,
+      "BAT_IN": 1,
+      "CANH": 1,
+      "CANL": 1,
+      "CANRX": 1,
+      "CANTX": 1,
+      "COIL": 1,
+      "DRV": 1,
+      "GND": 1,
+      "ISENSE": 1,
+      "LED_A": 1,
+      "OPTO": 1,
+      "OPTO_A": 1,
+      "OSCIN": 1,
+      "OSCOUT": 1,
+      "PACK": 1,
+      "VSENSE": 1
+    },
+    "isolatedGrounds": []
+  },
+  "plan": {
+    "runCount": 27,
+    "skipCount": 0,
+    "steps": [
+      {
+        "seq": 1,
+        "ruleId": "bom.cap_voltage_derating",
+        "module": "bom_margin",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备电容，判定前提成立"
+      },
+      {
+        "seq": 2,
+        "ruleId": "bom.resistor_power",
+        "module": "bom_margin",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备电阻，判定前提成立"
+      },
+      {
+        "seq": 3,
+        "ruleId": "bom.tvs_clamp",
+        "module": "bom_margin",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备TVS，判定前提成立"
+      },
+      {
+        "seq": 4,
+        "ruleId": "bom.pptc_hold_voltage",
+        "module": "bom_margin",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备自恢复保险丝，判定前提成立"
+      },
+      {
+        "seq": 5,
+        "ruleId": "bom.relay_coil_undervoltage",
+        "module": "bom_margin",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备继电器，判定前提成立"
+      },
+      {
+        "seq": 6,
+        "ruleId": "bom.ic_supply_range",
+        "module": "bom_margin",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备集成电路，判定前提成立"
+      },
+      {
+        "seq": 7,
+        "ruleId": "topology.critical_pin_unconnected",
+        "module": "topology",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备MCU，判定前提成立"
+      },
+      {
+        "seq": 8,
+        "ruleId": "topology.crystal_gnd_unconnected",
+        "module": "topology",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备晶振，判定前提成立"
+      },
+      {
+        "seq": 9,
+        "ruleId": "topology.driver_series_resistor",
+        "module": "topology",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备驱动器、MCU，判定前提成立"
+      },
+      {
+        "seq": 10,
+        "ruleId": "topology.single_pin_net",
+        "module": "topology",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "无条件适用规则"
+      },
+      {
+        "seq": 11,
+        "ruleId": "topology.duplicate_ref",
+        "module": "topology",
+        "severity": "high",
+        "decision": "run",
+        "reason": "无条件适用规则"
+      },
+      {
+        "seq": 12,
+        "ruleId": "isolation.opto_common_ground",
+        "module": "hv_isolation",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备光耦，判定前提成立"
+      },
+      {
+        "seq": 13,
+        "ruleId": "isolation.shunt_common_ground",
+        "module": "hv_isolation",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备分流电阻，判定前提成立"
+      },
+      {
+        "seq": 14,
+        "ruleId": "isolation.relay_contact_domain",
+        "module": "hv_isolation",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备继电器、高压域，判定前提成立"
+      },
+      {
+        "seq": 15,
+        "ruleId": "isolation.comm_interface_uninsulated",
+        "module": "hv_isolation",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备连接器、分流电阻，判定前提成立"
+      },
+      {
+        "seq": 16,
+        "ruleId": "isolation.hv_divider_single_resistor",
+        "module": "hv_isolation",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备高压域、电阻，判定前提成立"
+      },
+      {
+        "seq": 17,
+        "ruleId": "layout.kelvin_missing",
+        "module": "layout_si",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备分流电阻，判定前提成立"
+      },
+      {
+        "seq": 18,
+        "ruleId": "layout.diff_amp_missing",
+        "module": "layout_si",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备分流电阻、运放，判定前提成立"
+      },
+      {
+        "seq": 19,
+        "ruleId": "layout.can_termination",
+        "module": "layout_si",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备CAN 总线，判定前提成立"
+      },
+      {
+        "seq": 20,
+        "ruleId": "layout.crystal_load_caps",
+        "module": "layout_si",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备晶振，判定前提成立"
+      },
+      {
+        "seq": 21,
+        "ruleId": "layout.adc_rc_filter",
+        "module": "layout_si",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备MCU，判定前提成立"
+      },
+      {
+        "seq": 22,
+        "ruleId": "low_power.divider_always_on",
+        "module": "low_power",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备电阻，判定前提成立"
+      },
+      {
+        "seq": 23,
+        "ruleId": "low_power.led_always_on",
+        "module": "low_power",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备指示灯，判定前提成立"
+      },
+      {
+        "seq": 24,
+        "ruleId": "low_power.opto_input_always_on",
+        "module": "low_power",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备光耦，判定前提成立"
+      },
+      {
+        "seq": 25,
+        "ruleId": "low_power.relay_freewheel_missing",
+        "module": "low_power",
+        "severity": "high",
+        "decision": "run",
+        "reason": "板上具备继电器，判定前提成立"
+      },
+      {
+        "seq": 26,
+        "ruleId": "low_power.ldo_dropout",
+        "module": "low_power",
+        "severity": "medium",
+        "decision": "run",
+        "reason": "板上具备线性稳压，判定前提成立"
+      },
+      {
+        "seq": 27,
+        "ruleId": "low_power.unused_opamp_channel",
+        "module": "low_power",
+        "severity": "low",
+        "decision": "run",
+        "reason": "板上具备运放，判定前提成立"
+      }
+    ]
+  },
+  "summary": {
+    "board": "bms-risk-board",
+    "total": 31,
+    "high": 15,
+    "medium": 15,
+    "low": 1,
+    "clusters": 17,
+    "clusterHigh": 9,
+    "modules": {
+      "bom_margin": 7,
+      "hv_isolation": 5,
+      "layout_si": 5,
+      "low_power": 6,
+      "topology": 8
+    },
+    "zones": {
+      "A1": 3,
+      "A2": 3,
+      "A3": 2,
+      "B1": 2,
+      "B2": 9,
+      "B3": 6,
+      "C2": 2,
+      "C3": 4
+    },
+    "rulesRun": 27,
+    "rulesSkipped": 0,
+    "rejectedOverrides": []
+  },
+  "clusters": [
+    {
+      "clusterId": "R01",
+      "severity": "high",
+      "title": "电容耐压裕量不足 等 5 项",
+      "refs": [
+        "C5",
+        "D1",
+        "F1",
+        "R1",
+        "R2",
+        "R8"
+      ],
+      "nets": [
+        "BAT+",
+        "BAT_IN",
+        "GND",
+        "LED_A",
+        "VSENSE"
+      ],
+      "zones": [
+        "A2",
+        "A3",
+        "B3"
+      ],
+      "ruleIds": [
+        "bom.cap_voltage_derating",
+        "bom.resistor_power",
+        "bom.tvs_clamp",
+        "bom.pptc_hold_voltage",
+        "bom.resistor_power"
+      ]
+    },
+    {
+      "clusterId": "R02",
+      "severity": "high",
+      "title": "IC 供电电压低于额定范围 等 2 项",
+      "refs": [
+        "K1",
+        "U5"
+      ],
+      "nets": [
+        "3V3",
+        "COIL-"
+      ],
+      "zones": [
+        "A1",
+        "C3"
+      ],
+      "ruleIds": [
+        "bom.ic_supply_range",
+        "bom.relay_coil_undervoltage"
+      ]
+    },
+    {
+      "clusterId": "R03",
+      "severity": "high",
+      "title": "光耦两侧共地 等 3 项",
+      "refs": [
+        "J2",
+        "Rs",
+        "U1",
+        "U4",
+        "U5"
+      ],
+      "nets": [
+        "GND"
+      ],
+      "zones": [
+        "A1",
+        "A2",
+        "B2"
+      ],
+      "ruleIds": [
+        "isolation.opto_common_ground",
+        "isolation.shunt_common_ground",
+        "isolation.comm_interface_uninsulated"
+      ]
+    },
+    {
+      "clusterId": "R04",
+      "severity": "high",
+      "title": "分流电阻未采用开尔文连接 等 2 项",
+      "refs": [
+        "Rs",
+        "U3"
+      ],
+      "nets": [
+        "BAT-",
+        "GND"
+      ],
+      "zones": [
+        "A2",
+        "B2"
+      ],
+      "ruleIds": [
+        "layout.kelvin_missing",
+        "layout.diff_amp_missing"
+      ]
+    },
+    {
+      "clusterId": "R05",
+      "severity": "high",
+      "title": "分压采样通路无关断开关 等 3 项",
+      "refs": [
+        "D3",
+        "R1",
+        "R2",
+        "R6",
+        "R8",
+        "U4"
+      ],
+      "nets": [
+        "BAT+",
+        "GND"
+      ],
+      "zones": [
+        "B2",
+        "B3"
+      ],
+      "ruleIds": [
+        "low_power.divider_always_on",
+        "low_power.led_always_on",
+        "low_power.opto_input_always_on"
+      ]
+    },
+    {
+      "clusterId": "R06",
+      "severity": "high",
+      "title": "继电器线圈反电动势无泄放路径",
+      "refs": [
+        "K1",
+        "U6"
+      ],
+      "nets": [
+        "COIL-"
+      ],
+      "zones": [
+        "C3"
+      ],
+      "ruleIds": [
+        "low_power.relay_freewheel_missing"
+      ]
+    },
+    {
+      "clusterId": "R07",
+      "severity": "high",
+      "title": "关键控制引脚悬空 等 2 项",
+      "refs": [
+        "U5"
+      ],
+      "nets": [],
+      "zones": [
+        "B1"
+      ],
+      "ruleIds": [
+        "topology.critical_pin_unconnected",
+        "topology.critical_pin_unconnected"
+      ]
+    },
+    {
+      "clusterId": "R08",
+      "severity": "high",
+      "title": "关键控制引脚悬空 等 2 项",
+      "refs": [
+        "U1"
+      ],
+      "nets": [],
+      "zones": [
+        "B3",
+        "C3"
+      ],
+      "ruleIds": [
+        "topology.critical_pin_unconnected",
+        "topology.critical_pin_unconnected"
+      ]
+    },
+    {
+      "clusterId": "R09",
+      "severity": "high",
+      "title": "关键控制引脚悬空",
+      "refs": [
+        "U6"
+      ],
+      "nets": [],
+      "zones": [
+        "C2"
+      ],
+      "ruleIds": [
+        "topology.critical_pin_unconnected"
+      ]
+    },
+    {
+      "clusterId": "R10",
+      "severity": "medium",
+      "title": "高压采样分压上臂未串联 等 2 项",
+      "refs": [
+        "K1",
+        "R1"
+      ],
+      "nets": [
+        "BAT+",
+        "PACK+",
+        "VSENSE"
+      ],
+      "zones": [
+        "B3",
+        "C3"
+      ],
+      "ruleIds": [
+        "isolation.hv_divider_single_resistor",
+        "isolation.relay_contact_domain"
+      ]
+    },
+    {
+      "clusterId": "R11",
+      "severity": "medium",
+      "title": "ADC 采样线无 RC 滤波",
+      "refs": [
+        "R2",
+        "U1"
+      ],
+      "nets": [
+        "VSENSE"
+      ],
+      "zones": [
+        "B2"
+      ],
+      "ruleIds": [
+        "layout.adc_rc_filter"
+      ]
+    },
+    {
+      "clusterId": "R12",
+      "severity": "medium",
+      "title": "CAN 终端电阻取值错误",
+      "refs": [
+        "R5"
+      ],
+      "nets": [
+        "CANH",
+        "CANL"
+      ],
+      "zones": [
+        "A1"
+      ],
+      "ruleIds": [
+        "layout.can_termination"
+      ]
+    },
+    {
+      "clusterId": "R13",
+      "severity": "medium",
+      "title": "晶振负载电容缺失",
+      "refs": [
+        "Y1"
+      ],
+      "nets": [
+        "OSCIN",
+        "OSCOUT"
+      ],
+      "zones": [
+        "B2"
+      ],
+      "ruleIds": [
+        "layout.crystal_load_caps"
+      ]
+    },
+    {
+      "clusterId": "R14",
+      "severity": "medium",
+      "title": "LDO 压降过大",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "3V3",
+        "BAT+"
+      ],
+      "zones": [
+        "B2"
+      ],
+      "ruleIds": [
+        "low_power.ldo_dropout"
+      ]
+    },
+    {
+      "clusterId": "R15",
+      "severity": "medium",
+      "title": "晶振外壳地未接 等 2 项",
+      "refs": [
+        "Y1"
+      ],
+      "nets": [],
+      "zones": [
+        "B2"
+      ],
+      "ruleIds": [
+        "topology.crystal_gnd_unconnected",
+        "topology.crystal_gnd_unconnected"
+      ]
+    },
+    {
+      "clusterId": "R16",
+      "severity": "medium",
+      "title": "驱动输入缺限流电阻",
+      "refs": [
+        "U1",
+        "U6"
+      ],
+      "nets": [
+        "DRV"
+      ],
+      "zones": [
+        "C2"
+      ],
+      "ruleIds": [
+        "topology.driver_series_resistor"
+      ]
+    },
+    {
+      "clusterId": "R17",
+      "severity": "low",
+      "title": "未用运放通道输入悬空",
+      "refs": [
+        "U3"
+      ],
+      "nets": [],
+      "zones": [
+        "B2"
+      ],
+      "ruleIds": [
+        "low_power.unused_opamp_channel"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "bom.cap_voltage_derating",
+      "module": "bom_margin",
+      "type": "电容耐压裕量不足",
+      "title": "电容工作电压超过降额上限",
+      "message": "C5（额定 16V）跨接在 BAT+/GND 之间，工作电压 14.6V 超过降额上限 12.8V（额定 16V × 0.8）。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "C5",
+          "pin": "1",
+          "net": "BAT+",
+          "x": 280.0,
+          "y": 410.0,
+          "side": "left",
+          "value": "14.6V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.cap_voltage_derating"
+        },
+        {
+          "ref": "C5",
+          "pin": "2",
+          "net": "GND",
+          "x": 320.0,
+          "y": 410.0,
+          "side": "right",
+          "value": "14.6V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.cap_voltage_derating"
+        }
+      ],
+      "location": {
+        "zone": "A2",
+        "zoneLabel": "左-中",
+        "ref": "C5",
+        "pin": "1",
+        "net": "BAT+",
+        "x": 280.0,
+        "y": 410.0
+      }
+    },
+    {
+      "ruleId": "bom.ic_supply_range",
+      "module": "bom_margin",
+      "type": "IC 供电电压低于额定范围",
+      "title": "IC 供电电压超出数据手册范围",
+      "message": "U5 推荐供电 4.75~5.25V，实际 3.3V（引脚 3）。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U5",
+          "pin": "3",
+          "net": "3V3",
+          "x": 290.0,
+          "y": 185.0,
+          "side": "left",
+          "value": "3.3V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.ic_supply_range"
+        }
+      ],
+      "location": {
+        "zone": "A1",
+        "zoneLabel": "左-上",
+        "ref": "U5",
+        "pin": "3",
+        "net": "3V3",
+        "x": 290.0,
+        "y": 185.0
+      }
+    },
+    {
+      "ruleId": "bom.relay_coil_undervoltage",
+      "module": "bom_margin",
+      "type": "继电器线圈欠压驱动",
+      "title": "继电器线圈供电低于吸合电压",
+      "message": "K1 线圈额定 5V，实际供电 3.3V，低于吸合电压 3.8V（75% 额定）。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "K1",
+          "pin": "1",
+          "net": "3V3",
+          "x": 1090.0,
+          "y": 695.0,
+          "side": "right",
+          "value": "3.3V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.relay_coil_undervoltage"
+        },
+        {
+          "ref": "K1",
+          "pin": "2",
+          "net": "COIL-",
+          "x": 1090.0,
+          "y": 745.0,
+          "side": "right",
+          "value": "3.3V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.relay_coil_undervoltage"
+        }
+      ],
+      "location": {
+        "zone": "C3",
+        "zoneLabel": "右-下",
+        "ref": "K1",
+        "pin": "1",
+        "net": "3V3",
+        "x": 1090.0,
+        "y": 695.0
+      }
+    },
+    {
+      "ruleId": "bom.resistor_power",
+      "module": "bom_margin",
+      "type": "电阻功率超限",
+      "title": "电阻功耗超过额定降额线",
+      "message": "串联支路 R8 电流 12.60mA，R8 159mW/100mW(159%)；降额线 50%。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "R8",
+          "pin": "1",
+          "net": "BAT+",
+          "x": 440.0,
+          "y": 730.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.resistor_power"
+        },
+        {
+          "ref": "R8",
+          "pin": "2",
+          "net": "LED_A",
+          "x": 480.0,
+          "y": 730.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.resistor_power"
+        }
+      ],
+      "location": {
+        "zone": "B3",
+        "zoneLabel": "中-下",
+        "ref": "R8",
+        "pin": "1",
+        "net": "BAT+",
+        "x": 440.0,
+        "y": 730.0
+      }
+    },
+    {
+      "ruleId": "bom.tvs_clamp",
+      "module": "bom_margin",
+      "type": "TVS 钳位电压与系统不匹配",
+      "title": "TVS 钳位电压远高于系统工作电压",
+      "message": "D1 关断电压 54V，保护对象最高工作电压 14.6V，比值 3.7 超过 1.5，过压时钳位点远高于系统耐压。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "D1",
+          "pin": "1",
+          "net": "GND",
+          "x": 280.0,
+          "y": 650.0,
+          "side": "left",
+          "value": "54V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.tvs_clamp"
+        },
+        {
+          "ref": "D1",
+          "pin": "2",
+          "net": "BAT+",
+          "x": 320.0,
+          "y": 650.0,
+          "side": "right",
+          "value": "54V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.tvs_clamp"
+        }
+      ],
+      "location": {
+        "zone": "A3",
+        "zoneLabel": "左-下",
+        "ref": "D1",
+        "pin": "1",
+        "net": "GND",
+        "x": 280.0,
+        "y": 650.0
+      }
+    },
+    {
+      "ruleId": "isolation.opto_common_ground",
+      "module": "hv_isolation",
+      "type": "光耦两侧共地",
+      "title": "光耦输入侧与输出侧共用同一地网络",
+      "message": "U4 输入侧（2）与输出侧（3）都接在地网络上，隔离屏障被短接，光耦失去隔离意义。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U4",
+          "pin": "2",
+          "net": "GND",
+          "x": 590.0,
+          "y": 480.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.opto_common_ground"
+        },
+        {
+          "ref": "U4",
+          "pin": "3",
+          "net": "GND",
+          "x": 680.0,
+          "y": 480.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.opto_common_ground"
+        }
+      ],
+      "location": {
+        "zone": "B2",
+        "zoneLabel": "中-中",
+        "ref": "U4",
+        "pin": "2",
+        "net": "GND",
+        "x": 590.0,
+        "y": 480.0
+      }
+    },
+    {
+      "ruleId": "isolation.shunt_common_ground",
+      "module": "hv_isolation",
+      "type": "高压侧与低压侧共地",
+      "title": "采样分流电阻直接落在系统地上，高低压共地",
+      "message": "Rs.2 为功率回流端却直接接系统地，高压回流与 MCU 地同属一个网络，未设独立采样地 / 单点星型接地。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "Rs",
+          "pin": "2",
+          "net": "GND",
+          "x": 320.0,
+          "y": 300.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.shunt_common_ground"
+        },
+        {
+          "ref": "U1",
+          "pin": "8",
+          "net": "GND",
+          "x": 775.0,
+          "y": 565.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.shunt_common_ground"
+        }
+      ],
+      "location": {
+        "zone": "A2",
+        "zoneLabel": "左-中",
+        "ref": "Rs",
+        "pin": "2",
+        "net": "GND",
+        "x": 320.0,
+        "y": 300.0
+      }
+    },
+    {
+      "ruleId": "layout.kelvin_missing",
+      "module": "layout_si",
+      "type": "分流电阻未采用开尔文连接",
+      "title": "电流采样取自功率网络，未做四线开尔文",
+      "message": "Rs 为两端分流电阻，采样输入（U3.2、U3.3）直接取在功率网络上，功率电流与采样电流共用同一段铜箔，采样精度受走线电阻污染。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "Rs",
+          "pin": "1",
+          "net": "BAT-",
+          "x": 280.0,
+          "y": 300.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.kelvin_missing"
+        },
+        {
+          "ref": "Rs",
+          "pin": "2",
+          "net": "GND",
+          "x": 320.0,
+          "y": 300.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.kelvin_missing"
+        },
+        {
+          "ref": "U3",
+          "pin": "2",
+          "net": "BAT-",
+          "x": 580.0,
+          "y": 295.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.kelvin_missing"
+        },
+        {
+          "ref": "U3",
+          "pin": "3",
+          "net": "GND",
+          "x": 580.0,
+          "y": 285.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.kelvin_missing"
+        }
+      ],
+      "location": {
+        "zone": "A2",
+        "zoneLabel": "左-中",
+        "ref": "Rs",
+        "pin": "1",
+        "net": "BAT-",
+        "x": 280.0,
+        "y": 300.0
+      }
+    },
+    {
+      "ruleId": "low_power.divider_always_on",
+      "module": "low_power",
+      "type": "分压采样通路无关断开关",
+      "title": "电阻分压支路常接电源，休眠无法关断",
+      "message": "R1+R2 串联支路直接从 14.6V 经纯电阻到地，静态电流 7.30mA，全程无开关器件，休眠期持续耗电。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "R1",
+          "pin": "1",
+          "net": "BAT+",
+          "x": 440.0,
+          "y": 650.0,
+          "side": "left",
+          "value": "14.6V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.divider_always_on"
+        },
+        {
+          "ref": "R2",
+          "pin": "2",
+          "net": "GND",
+          "x": 480.0,
+          "y": 570.0,
+          "side": "right",
+          "value": "7.3mA",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.divider_always_on"
+        }
+      ],
+      "location": {
+        "zone": "B3",
+        "zoneLabel": "中-下",
+        "ref": "R1",
+        "pin": "1",
+        "net": "BAT+",
+        "x": 440.0,
+        "y": 650.0
+      }
+    },
+    {
+      "ruleId": "low_power.relay_freewheel_missing",
+      "module": "low_power",
+      "type": "继电器线圈反电动势无泄放路径",
+      "title": "感性负载缺少续流路径",
+      "message": "K1 线圈两端无并联续流二极管，驱动 U6 的 COM 钳位端（9）也未连接，关断瞬间反电动势无处泄放。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "K1",
+          "pin": "2",
+          "net": "COIL-",
+          "x": 1090.0,
+          "y": 745.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.relay_freewheel_missing"
+        },
+        {
+          "ref": "U6",
+          "pin": "9",
+          "x": 1090.0,
+          "y": 295.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.relay_freewheel_missing"
+        }
+      ],
+      "location": {
+        "zone": "C3",
+        "zoneLabel": "右-下",
+        "ref": "K1",
+        "pin": "2",
+        "net": "COIL-",
+        "x": 1090.0,
+        "y": 745.0
+      }
+    },
+    {
+      "ruleId": "topology.critical_pin_unconnected",
+      "module": "topology",
+      "type": "关键控制引脚悬空",
+      "title": "关键引脚未连接",
+      "message": "U5（ic）的 VREF 引脚 5 未接任何网络，参考电压引脚 未处理，工作状态不确定。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U5",
+          "pin": "5",
+          "x": 390.0,
+          "y": 175.0,
+          "side": "right",
+          "value": "引脚名 VREF",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule topology.critical_pin_unconnected"
+        }
+      ],
+      "location": {
+        "zone": "B1",
+        "zoneLabel": "中-上",
+        "ref": "U5",
+        "pin": "5",
+        "x": 390.0,
+        "y": 175.0
+      }
+    },
+    {
+      "ruleId": "topology.critical_pin_unconnected",
+      "module": "topology",
+      "type": "关键控制引脚悬空",
+      "title": "关键引脚未连接",
+      "message": "U5（ic）的 S 引脚 8 未接任何网络，工作模式选择引脚 未处理，工作状态不确定。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U5",
+          "pin": "8",
+          "x": 390.0,
+          "y": 205.0,
+          "side": "right",
+          "value": "引脚名 S",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule topology.critical_pin_unconnected"
+        }
+      ],
+      "location": {
+        "zone": "B1",
+        "zoneLabel": "中-上",
+        "ref": "U5",
+        "pin": "8",
+        "x": 390.0,
+        "y": 205.0
+      }
+    },
+    {
+      "ruleId": "topology.critical_pin_unconnected",
+      "module": "topology",
+      "type": "关键控制引脚悬空",
+      "title": "关键引脚未连接",
+      "message": "U1（mcu）的 NRST 引脚 7 未接任何网络，复位引脚 未处理，工作状态不确定。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U1",
+          "pin": "7",
+          "x": 775.0,
+          "y": 575.0,
+          "side": "left",
+          "value": "引脚名 NRST",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule topology.critical_pin_unconnected"
+        }
+      ],
+      "location": {
+        "zone": "B3",
+        "zoneLabel": "中-下",
+        "ref": "U1",
+        "pin": "7",
+        "x": 775.0,
+        "y": 575.0
+      }
+    },
+    {
+      "ruleId": "topology.critical_pin_unconnected",
+      "module": "topology",
+      "type": "关键控制引脚悬空",
+      "title": "关键引脚未连接",
+      "message": "U1（mcu）的 BOOT0 引脚 44 未接任何网络，启动配置引脚 未处理，工作状态不确定。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U1",
+          "pin": "44",
+          "x": 945.0,
+          "y": 595.0,
+          "side": "right",
+          "value": "引脚名 BOOT0",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule topology.critical_pin_unconnected"
+        }
+      ],
+      "location": {
+        "zone": "C3",
+        "zoneLabel": "右-下",
+        "ref": "U1",
+        "pin": "44",
+        "x": 945.0,
+        "y": 595.0
+      }
+    },
+    {
+      "ruleId": "topology.critical_pin_unconnected",
+      "module": "topology",
+      "type": "关键控制引脚悬空",
+      "title": "关键引脚未连接",
+      "message": "U6（driver）的 COM 引脚 9 未接任何网络，内部钳位二极管公共端 未处理，工作状态不确定。",
+      "severity": "high",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U6",
+          "pin": "9",
+          "x": 1090.0,
+          "y": 295.0,
+          "side": "right",
+          "value": "引脚名 COM",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule topology.critical_pin_unconnected"
+        }
+      ],
+      "location": {
+        "zone": "C2",
+        "zoneLabel": "右-中",
+        "ref": "U6",
+        "pin": "9",
+        "x": 1090.0,
+        "y": 295.0
+      }
+    },
+    {
+      "ruleId": "bom.pptc_hold_voltage",
+      "module": "bom_margin",
+      "type": "自恢复保险丝保持电压裕量不足",
+      "title": "PPTC 保持电压低于系统最高工作电压",
+      "message": "F1 保持电压 13.2V，低于电池满充 14.6V，正常充电即可能误动作。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "F1",
+          "pin": "1",
+          "net": "BAT_IN",
+          "x": 265.0,
+          "y": 725.0,
+          "side": "left",
+          "value": "13.2V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.pptc_hold_voltage"
+        },
+        {
+          "ref": "F1",
+          "pin": "2",
+          "net": "BAT+",
+          "x": 335.0,
+          "y": 725.0,
+          "side": "right",
+          "value": "13.2V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.pptc_hold_voltage"
+        }
+      ],
+      "location": {
+        "zone": "A3",
+        "zoneLabel": "左-下",
+        "ref": "F1",
+        "pin": "1",
+        "net": "BAT_IN",
+        "x": 265.0,
+        "y": 725.0
+      }
+    },
+    {
+      "ruleId": "bom.resistor_power",
+      "module": "bom_margin",
+      "type": "电阻功率降额越线",
+      "title": "电阻功耗超过额定降额线",
+      "message": "串联支路 R1+R2 电流 7.30mA，R1 53mW/100mW(53%)，R2 53mW/100mW(53%)；降额线 50%。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "R1",
+          "pin": "1",
+          "net": "BAT+",
+          "x": 440.0,
+          "y": 650.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.resistor_power"
+        },
+        {
+          "ref": "R1",
+          "pin": "2",
+          "net": "VSENSE",
+          "x": 480.0,
+          "y": 650.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.resistor_power"
+        },
+        {
+          "ref": "R2",
+          "pin": "1",
+          "net": "VSENSE",
+          "x": 440.0,
+          "y": 570.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.resistor_power"
+        },
+        {
+          "ref": "R2",
+          "pin": "2",
+          "net": "GND",
+          "x": 480.0,
+          "y": 570.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule bom.resistor_power"
+        }
+      ],
+      "location": {
+        "zone": "B3",
+        "zoneLabel": "中-下",
+        "ref": "R1",
+        "pin": "1",
+        "net": "BAT+",
+        "x": 440.0,
+        "y": 650.0
+      }
+    },
+    {
+      "ruleId": "isolation.comm_interface_uninsulated",
+      "module": "hv_isolation",
+      "type": "通信接口未隔离",
+      "title": "对外接口地直连高压回流地",
+      "message": "对外接口 J2 的地引脚（3）与高压回流共用同一系统地，通信接口未做隔离。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "J2",
+          "pin": "3",
+          "net": "GND",
+          "x": 160.0,
+          "y": 195.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.comm_interface_uninsulated"
+        },
+        {
+          "ref": "U5",
+          "pin": "2",
+          "net": "GND",
+          "x": 290.0,
+          "y": 195.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.comm_interface_uninsulated"
+        }
+      ],
+      "location": {
+        "zone": "A1",
+        "zoneLabel": "左-上",
+        "ref": "J2",
+        "pin": "3",
+        "net": "GND",
+        "x": 160.0,
+        "y": 195.0
+      }
+    },
+    {
+      "ruleId": "isolation.hv_divider_single_resistor",
+      "module": "hv_isolation",
+      "type": "高压采样分压上臂未串联",
+      "title": "高压分压上臂由单颗电阻承担全部压降",
+      "message": "R1 与 R2 组成分压，上臂只有 R1 一颗电阻，独自承受约 7.3V 压降；单颗贴片电阻的耐压与爬电距离覆盖不了高压域，应按规范串联多颗分压。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "R1",
+          "pin": "1",
+          "net": "BAT+",
+          "x": 440.0,
+          "y": 650.0,
+          "side": "left",
+          "value": "14.6V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.hv_divider_single_resistor"
+        },
+        {
+          "ref": "R1",
+          "pin": "2",
+          "net": "VSENSE",
+          "x": 480.0,
+          "y": 650.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.hv_divider_single_resistor"
+        }
+      ],
+      "location": {
+        "zone": "B3",
+        "zoneLabel": "中-下",
+        "ref": "R1",
+        "pin": "1",
+        "net": "BAT+",
+        "x": 440.0,
+        "y": 650.0
+      }
+    },
+    {
+      "ruleId": "isolation.relay_contact_domain",
+      "module": "hv_isolation",
+      "type": "继电器触点与低压网络无隔离区",
+      "title": "继电器触点侧高压、线圈侧低压且共地",
+      "message": "K1 触点（3,4）接高压网络，线圈却工作在 3.3V 低压域且与高压侧共地，未划分隔离区。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "K1",
+          "pin": "3",
+          "net": "BAT+",
+          "x": 1010.0,
+          "y": 745.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.relay_contact_domain"
+        },
+        {
+          "ref": "K1",
+          "pin": "4",
+          "net": "PACK+",
+          "x": 1010.0,
+          "y": 695.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule isolation.relay_contact_domain"
+        }
+      ],
+      "location": {
+        "zone": "C3",
+        "zoneLabel": "右-下",
+        "ref": "K1",
+        "pin": "3",
+        "net": "BAT+",
+        "x": 1010.0,
+        "y": 745.0
+      }
+    },
+    {
+      "ruleId": "layout.adc_rc_filter",
+      "module": "layout_si",
+      "type": "ADC 采样线无 RC 滤波",
+      "title": "ADC 输入缺少 RC 低通",
+      "message": "分压中点 VSENSE（R1+R2）直接进 U1.10（PA0-WKUP），既无串联电阻也无对地电容，采样线直接暴露在开关噪声下。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U1",
+          "pin": "10",
+          "net": "VSENSE",
+          "x": 775.0,
+          "y": 545.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.adc_rc_filter"
+        },
+        {
+          "ref": "R2",
+          "pin": "1",
+          "net": "VSENSE",
+          "x": 440.0,
+          "y": 570.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.adc_rc_filter"
+        }
+      ],
+      "location": {
+        "zone": "B2",
+        "zoneLabel": "中-中",
+        "ref": "U1",
+        "pin": "10",
+        "net": "VSENSE",
+        "x": 775.0,
+        "y": 545.0
+      }
+    },
+    {
+      "ruleId": "layout.can_termination",
+      "module": "layout_si",
+      "type": "CAN 终端电阻取值错误",
+      "title": "CAN 终端电阻偏离标准值",
+      "message": "R5 跨接在 CANH/CANL 作终端电阻，取值 100Ω，偏离标准 120Ω（容差 5%）。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "R5",
+          "pin": "1",
+          "net": "CANH",
+          "x": 320.0,
+          "y": 120.0,
+          "side": "left",
+          "value": "100Ω",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.can_termination"
+        },
+        {
+          "ref": "R5",
+          "pin": "2",
+          "net": "CANL",
+          "x": 360.0,
+          "y": 120.0,
+          "side": "right",
+          "value": "100Ω",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.can_termination"
+        }
+      ],
+      "location": {
+        "zone": "A1",
+        "zoneLabel": "左-上",
+        "ref": "R5",
+        "pin": "1",
+        "net": "CANH",
+        "x": 320.0,
+        "y": 120.0
+      }
+    },
+    {
+      "ruleId": "layout.crystal_load_caps",
+      "module": "layout_si",
+      "type": "晶振负载电容缺失",
+      "title": "晶振负载电容不成对",
+      "message": "Y1 两端可用负载电容 1 颗，少于所需 2 颗，起振与频率不可控。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "Y1",
+          "pin": "1",
+          "net": "OSCIN",
+          "x": 430.0,
+          "y": 280.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.crystal_load_caps"
+        },
+        {
+          "ref": "Y1",
+          "pin": "3",
+          "net": "OSCOUT",
+          "x": 490.0,
+          "y": 300.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.crystal_load_caps"
+        }
+      ],
+      "location": {
+        "zone": "B2",
+        "zoneLabel": "中-中",
+        "ref": "Y1",
+        "pin": "1",
+        "net": "OSCIN",
+        "x": 430.0,
+        "y": 280.0
+      }
+    },
+    {
+      "ruleId": "layout.diff_amp_missing",
+      "module": "layout_si",
+      "type": "电流采样运放无差分抑制",
+      "title": "运放输入直接跨接分流电阻，缺差分放大网络",
+      "message": "运放输入（U3.2、U3.3）直接跨在 Rs 两端，中间无串阻与匹配网络，共模电压直接进入输入端，无共模抑制能力。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U3",
+          "pin": "2",
+          "net": "BAT-",
+          "x": 580.0,
+          "y": 295.0,
+          "side": "left",
+          "value": "输入直连功率端",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.diff_amp_missing"
+        },
+        {
+          "ref": "U3",
+          "pin": "3",
+          "net": "GND",
+          "x": 580.0,
+          "y": 285.0,
+          "side": "left",
+          "value": "输入直连功率端",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule layout.diff_amp_missing"
+        }
+      ],
+      "location": {
+        "zone": "B2",
+        "zoneLabel": "中-中",
+        "ref": "U3",
+        "pin": "2",
+        "net": "BAT-",
+        "x": 580.0,
+        "y": 295.0
+      }
+    },
+    {
+      "ruleId": "low_power.ldo_dropout",
+      "module": "low_power",
+      "type": "LDO 压降过大",
+      "title": "线性稳压压降过大、效率过低",
+      "message": "U2 从 14.6V 线性降到 3.3V，压降 11.3V，效率约 23%，多余功率全部转为热量，休眠期仍持续损耗。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U2",
+          "pin": "3",
+          "net": "BAT+",
+          "x": 415.0,
+          "y": 380.0,
+          "side": "left",
+          "value": "14.6V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.ldo_dropout"
+        },
+        {
+          "ref": "U2",
+          "pin": "4",
+          "net": "3V3",
+          "x": 505.0,
+          "y": 390.0,
+          "side": "right",
+          "value": "3.3V",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.ldo_dropout"
+        }
+      ],
+      "location": {
+        "zone": "B2",
+        "zoneLabel": "中-中",
+        "ref": "U2",
+        "pin": "3",
+        "net": "BAT+",
+        "x": 415.0,
+        "y": 380.0
+      }
+    },
+    {
+      "ruleId": "low_power.led_always_on",
+      "module": "low_power",
+      "type": "指示灯常亮耗电",
+      "title": "指示灯经限流电阻直挂电源母线",
+      "message": "D3 经 R8 直接挂在 BAT+ 上，无 MCU 或开关控制，待机时常亮耗电。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "R8",
+          "pin": "1",
+          "net": "BAT+",
+          "x": 440.0,
+          "y": 730.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.led_always_on"
+        },
+        {
+          "ref": "D3",
+          "pin": "2",
+          "net": "GND",
+          "x": 600.0,
+          "y": 730.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.led_always_on"
+        }
+      ],
+      "location": {
+        "zone": "B3",
+        "zoneLabel": "中-下",
+        "ref": "R8",
+        "pin": "1",
+        "net": "BAT+",
+        "x": 440.0,
+        "y": 730.0
+      }
+    },
+    {
+      "ruleId": "low_power.opto_input_always_on",
+      "module": "low_power",
+      "type": "光耦输入侧常通",
+      "title": "光耦输入侧经电阻直挂电源，阴极常接地",
+      "message": "U4 输入侧经 R6 直接取自 BAT+，阴极直接接地，无开关控制，输入侧常通耗电。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "R6",
+          "pin": "1",
+          "net": "BAT+",
+          "x": 440.0,
+          "y": 490.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.opto_input_always_on"
+        },
+        {
+          "ref": "U4",
+          "pin": "2",
+          "net": "GND",
+          "x": 590.0,
+          "y": 480.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.opto_input_always_on"
+        }
+      ],
+      "location": {
+        "zone": "B2",
+        "zoneLabel": "中-中",
+        "ref": "R6",
+        "pin": "1",
+        "net": "BAT+",
+        "x": 440.0,
+        "y": 490.0
+      }
+    },
+    {
+      "ruleId": "topology.crystal_gnd_unconnected",
+      "module": "topology",
+      "type": "晶振外壳地未接",
+      "title": "晶振接地引脚未接地",
+      "message": "Y1（晶振）的 2 脚未接地，外壳屏蔽与回流路径缺失。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "Y1",
+          "pin": "2",
+          "x": 490.0,
+          "y": 280.0,
+          "side": "right",
+          "value": "引脚名 GND",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule topology.crystal_gnd_unconnected"
+        }
+      ],
+      "location": {
+        "zone": "B2",
+        "zoneLabel": "中-中",
+        "ref": "Y1",
+        "pin": "2",
+        "x": 490.0,
+        "y": 280.0
+      }
+    },
+    {
+      "ruleId": "topology.crystal_gnd_unconnected",
+      "module": "topology",
+      "type": "晶振外壳地未接",
+      "title": "晶振接地引脚未接地",
+      "message": "Y1（晶振）的 4 脚未接地，外壳屏蔽与回流路径缺失。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "Y1",
+          "pin": "4",
+          "x": 430.0,
+          "y": 300.0,
+          "side": "left",
+          "value": "引脚名 GND",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule topology.crystal_gnd_unconnected"
+        }
+      ],
+      "location": {
+        "zone": "B2",
+        "zoneLabel": "中-中",
+        "ref": "Y1",
+        "pin": "4",
+        "x": 430.0,
+        "y": 300.0
+      }
+    },
+    {
+      "ruleId": "topology.driver_series_resistor",
+      "module": "topology",
+      "type": "驱动输入缺限流电阻",
+      "title": "MCU 直驱负载输入且无串阻",
+      "message": "U1.29 直接连到 U6.1（网络 DRV），中间无串联限流电阻，异常时易拉伤 IO。",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U1",
+          "pin": "29",
+          "net": "DRV",
+          "x": 945.0,
+          "y": 445.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule topology.driver_series_resistor"
+        },
+        {
+          "ref": "U6",
+          "pin": "1",
+          "net": "DRV",
+          "x": 1010.0,
+          "y": 365.0,
+          "side": "left",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule topology.driver_series_resistor"
+        }
+      ],
+      "location": {
+        "zone": "C2",
+        "zoneLabel": "右-中",
+        "ref": "U1",
+        "pin": "29",
+        "net": "DRV",
+        "x": 945.0,
+        "y": 445.0
+      }
+    },
+    {
+      "ruleId": "low_power.unused_opamp_channel",
+      "module": "low_power",
+      "type": "未用运放通道输入悬空",
+      "title": "未用运放通道未端接",
+      "message": "U3 的第 2 通道（引脚 5,6,7）三端全部悬空，输入偏置不确定，静态电流持续消耗。",
+      "severity": "low",
+      "confidence": "deterministic",
+      "degraded": false,
+      "evidences": [
+        {
+          "ref": "U3",
+          "pin": "5",
+          "x": 680.0,
+          "y": 275.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.unused_opamp_channel"
+        },
+        {
+          "ref": "U3",
+          "pin": "6",
+          "x": 680.0,
+          "y": 285.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.unused_opamp_channel"
+        },
+        {
+          "ref": "U3",
+          "pin": "7",
+          "x": 680.0,
+          "y": 295.0,
+          "side": "right",
+          "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --rule low_power.unused_opamp_channel"
+        }
+      ],
+      "location": {
+        "zone": "B2",
+        "zoneLabel": "中-中",
+        "ref": "U3",
+        "pin": "5",
+        "x": 680.0,
+        "y": 275.0
+      }
+    }
+  ]
+}

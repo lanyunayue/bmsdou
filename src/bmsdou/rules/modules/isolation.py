@@ -202,6 +202,8 @@ def _hv_divider_single_resistor(board: Any, ctx: RuleContext) -> list[Finding]:
         rail = rail_voltage(up_net, ctx)
         if rail is None or rail < hv:
             continue
+        up_pin = next((num for num, net in pin_nets(board, up_ref).items()
+                       if net == up_net), "")
         r_up = float(ctx.lib.get(board.component(up_ref).device_name,
                                  "resistance", 0.0) or 0.0)
         r_low = float(ctx.lib.get(board.component(low_ref).device_name,
@@ -216,8 +218,9 @@ def _hv_divider_single_resistor(board: Any, ctx: RuleContext) -> list[Finding]:
                     "单颗贴片电阻的耐压与爬电距离覆盖不了高压域，应按规范串联多颗分压。"
                     % (up_ref, low_ref, up_ref, drop),
             severity="medium",
-            evidences=[Evidence.from_pin(board, up_ref, num, value="%.1fV" % rail,
-                                        command=ctx.command)
+            evidences=[Evidence.from_pin(board, up_ref, num,
+                                         value="%.1fV" % rail if num == up_pin else "",
+                                         command=ctx.command)
                        for num in board.component(up_ref).pins],
         ))
     return findings
