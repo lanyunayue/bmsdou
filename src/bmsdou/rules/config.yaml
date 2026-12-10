@@ -1,0 +1,56 @@
+# Bmsdou 规则引擎阈值与开关配置（阶段 3 v1）
+# 优先级链：安规底线 > 本配置 > 默认值。hv_isolation 为安全关键模块，
+# 其规则关闭 / 降级会被优先级链拒绝并留痕。
+version: 1
+
+modules:
+  bom_margin:
+    enabled: true
+    safety_critical: false
+  topology:
+    enabled: true
+    safety_critical: false
+  hv_isolation:
+    enabled: true
+    safety_critical: true
+  layout_si:
+    enabled: true
+    safety_critical: false
+  low_power:
+    enabled: true
+    safety_critical: false
+
+rules:
+  bom.capacitor_pairing:
+    enabled: true
+  bom.rating_review:
+    # 额定参数表 / lcsc 查库接入后再开启；v1 离线基线无额定值，避免满屏复核噪声。
+    enabled: false
+  topology.dangling_pin:
+    enabled: true
+  topology.single_pin_net:
+    enabled: true
+  topology.duplicate_ref:
+    enabled: true
+  isolation.common_domain:
+    enabled: true
+  isolation.gap_below_limit:
+    enabled: true
+  layout.component_overlap:
+    enabled: true
+  layout.decouple_distance:
+    enabled: true
+  low_power.control_floating:
+    enabled: true
+  low_power.indicator_on_bus:
+    enabled: true
+
+thresholds:
+  # 隔离两侧最小间距（10mil 网格坐标）
+  min_isolation_gap: 60.0
+  # 去耦电容距供电 IC 最大距离（10mil）
+  decouple_max_distance: 140.0
+  # 器件坐标重合容差（10mil）
+  overlap_tolerance: 2.0
+  # 单端网络是否告警
+  single_pin_net_warn: true
