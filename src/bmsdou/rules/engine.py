@@ -36,14 +36,18 @@ class RuleEngine:
 
     def run(self, board: Any) -> list[Finding]:
         findings: list[Finding] = []
+        board_name = getattr(board, "name", "") or "<board>"
         for desc in self._rules:
-            spec = desc.spec
-            if not self.config.module_enabled(spec.module):
-                continue
             resolution = resolve(desc, self.config)
             if not resolution.enabled:
                 continue
-            findings.extend(desc.fn(board, self.ctx))
+            produced = desc.fn(board, self.ctx)
+            for finding in produced:
+                for ev in finding.evidences:
+                    if not ev.command or "{rule}" in ev.command:
+                        ev.command = self.ctx.command.format(board=board_name,
+                                                             rule=finding.rule_id)
+            findings.extend(produced)
         return findings
 
     def run_detailed(self, board: Any) -> dict[str, Any]:

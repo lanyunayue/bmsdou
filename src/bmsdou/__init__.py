@@ -8,4 +8,4 @@
   * parser   离线工程索引、manifest 基线、在线回读解析
   * rules    规则引擎：证据模型 / 注册表 / 优先级链 / 五大模块 / selftest
 """
-__version__ = "0.3.0"
+__version__ = "0.3.1"

@@ -1,7 +1,7 @@
-# Bmsdou 规则引擎阈值与开关配置（阶段 3 v1）
+# Bmsdou 规则引擎阈值与开关配置（阶段 3R）
 # 优先级链：安规底线 > 本配置 > 默认值。hv_isolation 为安全关键模块，
-# 其规则关闭 / 降级会被优先级链拒绝并留痕。
-version: 1
+# 其模块开关 / 规则开关 / 等级下调都会被优先级链拒绝并留痕。
+version: 2
 
 modules:
   bom_margin:
@@ -21,36 +21,82 @@ modules:
     safety_critical: false
 
 rules:
-  bom.capacitor_pairing:
+  bom.cap_voltage_derating:
     enabled: true
-  bom.rating_review:
-    # 额定参数表 / lcsc 查库接入后再开启；v1 离线基线无额定值，避免满屏复核噪声。
-    enabled: false
-  topology.dangling_pin:
+  bom.resistor_power:
+    enabled: true
+  bom.tvs_clamp:
+    enabled: true
+  bom.pptc_hold_voltage:
+    enabled: true
+  bom.relay_coil_undervoltage:
+    enabled: true
+  bom.ic_supply_range:
+    enabled: true
+
+  topology.critical_pin_unconnected:
+    enabled: true
+  topology.crystal_gnd_unconnected:
+    enabled: true
+  topology.driver_series_resistor:
     enabled: true
   topology.single_pin_net:
     enabled: true
   topology.duplicate_ref:
     enabled: true
-  isolation.common_domain:
+
+  isolation.opto_common_ground:
     enabled: true
-  isolation.gap_below_limit:
+  isolation.shunt_common_ground:
     enabled: true
-  layout.component_overlap:
+  isolation.relay_contact_domain:
     enabled: true
-  layout.decouple_distance:
+  isolation.comm_interface_uninsulated:
     enabled: true
-  low_power.control_floating:
+
+  layout.kelvin_missing:
     enabled: true
-  low_power.indicator_on_bus:
+  layout.diff_amp_missing:
+    enabled: true
+  layout.can_termination:
+    enabled: true
+  layout.crystal_load_caps:
+    enabled: true
+  layout.adc_rc_filter:
+    enabled: true
+
+  low_power.divider_always_on:
+    enabled: true
+  low_power.led_always_on:
+    enabled: true
+  low_power.opto_input_always_on:
+    enabled: true
+  low_power.relay_freewheel_missing:
+    enabled: true
+  low_power.ldo_dropout:
+    enabled: true
+  low_power.unused_opamp_channel:
     enabled: true
 
 thresholds:
-  # 隔离两侧最小间距（10mil 网格坐标）
-  min_isolation_gap: 60.0
-  # 去耦电容距供电 IC 最大距离（10mil）
-  decouple_max_distance: 140.0
-  # 器件坐标重合容差（10mil）
-  overlap_tolerance: 2.0
+  # 电池组最高工作电压（满充），所有高压判定的基准
+  vbat_max: 14.6
+  # 电容耐压降额比例（工作电压 ≤ 额定 × 该比例）
+  cap_derating_ratio: 0.8
+  # 电阻功率降额线（功耗 ≤ 额定 × 该比例）
+  resistor_derate_ratio: 0.5
+  # TVS 关断电压 / 系统工作电压 的最大允许比值
+  tvs_max_ratio: 1.5
+  # 继电器吸合电压 / 线圈额定电压
+  relay_pickup_ratio: 0.75
+  # 高压域判定门槛（V）
+  hv_threshold_v: 12.0
+  # CAN 终端电阻标准值与容差
+  can_term_ohm: 120
+  can_term_tolerance: 0.05
+  # 常通分压支路允许的最大静态电流（mA）
+  divider_max_quiescent_ma: 1.0
+  # 线性稳压允许的最大压降（V）
+  ldo_max_dropout: 5.0
   # 单端网络是否告警
   single_pin_net_warn: true

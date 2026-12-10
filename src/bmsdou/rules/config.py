@@ -25,13 +25,20 @@ class RuleConfigError(BmsdouError):
     code = "RULE_CONFIG_ERROR"
 
 
-# 内置默认阈值（10mil 网格坐标口径）。
+# 内置默认阈值（与 config.yaml 保持一致，配置文件缺失时兜底）。
 DEFAULTS: dict[str, Any] = {
     "thresholds": {
-        "min_isolation_gap": 60.0,        # 隔离两侧最小间距
-        "decouple_max_distance": 140.0,  # 去耦电容距电源引脚最大距离
-        "overlap_tolerance": 2.0,         # 器件坐标重合容差
-        "single_pin_net_warn": True,      # 单端网络是否告警
+        "vbat_max": 14.6,
+        "cap_derating_ratio": 0.8,
+        "resistor_derate_ratio": 0.5,
+        "tvs_max_ratio": 1.5,
+        "relay_pickup_ratio": 0.75,
+        "hv_threshold_v": 12.0,
+        "can_term_ohm": 120,
+        "can_term_tolerance": 0.05,
+        "divider_max_quiescent_ma": 1.0,
+        "ldo_max_dropout": 5.0,
+        "single_pin_net_warn": True,
     },
     "modules": {
         "bom_margin": {"enabled": True, "safety_critical": False},

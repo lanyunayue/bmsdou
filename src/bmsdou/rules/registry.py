@@ -64,14 +64,19 @@ class RuleDescriptor:
 
 
 class RuleContext:
-    """规则执行上下文：阈值配置、可选器件额定参数表、复现命令模板。"""
+    """规则执行上下文：阈值配置、器件库、复现命令模板。"""
 
     def __init__(self, thresholds: Optional[dict[str, Any]] = None,
                  part_spec: Optional[dict[str, Any]] = None,
-                 command: str = ""):
+                 command: str = "", library: Any = None):
         self.thresholds: dict[str, Any] = dict(thresholds or {})
         self.part_spec: dict[str, Any] = dict(part_spec or {})
-        self.command: str = command
+        # 复现命令模板：{board} 板名、{rule} 规则 id，由引擎在汇总时回填。
+        self.command: str = command or "bmsdou check {board} --rule {rule}"
+        if library is None:
+            from .library import default_library
+            library = default_library()
+        self.lib = library
 
     def threshold(self, key: str, default: Any) -> Any:
         return self.thresholds.get(key, default)

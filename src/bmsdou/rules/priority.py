@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""阶段 3 规则引擎 · 优先级链（安规底线 > 项目配置 > 默认值）。
+"""阶段 3R 规则引擎 · 优先级链（安规底线 > 项目配置 > 默认值）。
 
-安全关键规则（高压隔离等）不可被项目配置关闭或降级；配置尝试越权时拒绝并
-留痕，仍按安规底线执行。其余规则允许项目配置在默认值之上覆盖。
+安全关键规则（高压隔离整模块及其规则）不可被项目配置关闭或降级：无论关的是
+模块开关还是规则开关、降的是规则等级，一律拒绝并留痕，仍按安规底线执行。
+其余规则允许项目配置在默认值之上覆盖开关与等级。
 """
 from __future__ import annotations
 
@@ -11,7 +12,6 @@ from dataclasses import dataclass
 from .config import RuleConfig
 from .registry import RuleDescriptor
 
-# 等级排序，数字越大越严重；下调即降级。
 _SEVERITY_RANK = {"low": 1, "medium": 2, "high": 3}
 
 
@@ -23,28 +23,35 @@ class Resolution:
     reason: str = ""
 
 
+def _rank(severity: str) -> int:
+    return _SEVERITY_RANK.get(str(severity).lower(), 3)
+
+
 def resolve(desc: RuleDescriptor, config: RuleConfig) -> Resolution:
     spec = desc.spec
-    module_critical = config.module_safety_critical(spec.module)
-    critical = spec.safety_critical or module_critical
+    critical = spec.safety_critical or config.module_safety_critical(spec.module)
 
-    # 项目配置意图
-    cfg_enabled = config.rule_enabled(spec.rule_id)
-    cfg_severity = config.rule_severity(spec.rule_id, spec.severity)
+    module_off = not config.module_enabled(spec.module)
+    rule_off = not config.rule_enabled(spec.rule_id)
+    configured = config.rule_severity(spec.rule_id, spec.severity)
 
     if not critical:
-        return Resolution(enabled=cfg_enabled, severity=cfg_severity)
+        return Resolution(enabled=not (module_off or rule_off), severity=configured)
 
-    # 安全关键：关闭 / 降级均被安规底线拒绝。
-    if cfg_enabled is False:
-        config.reject("安全关键规则 %s 不可被配置关闭，已按安规底线保留" % spec.rule_id)
-        return Resolution(enabled=True, severity=spec.severity, blocked=True,
-                         reason="safety-critical: close rejected")
-
-    if _SEVERITY_RANK.get(cfg_severity, 3) < _SEVERITY_RANK.get(spec.severity, 3):
+    # 安全关键：模块级关闭 / 规则级关闭 / 等级下调，全部拒绝并留痕。
+    blocked = False
+    if module_off:
+        config.reject("安全关键模块 %s 不可被配置关闭，已按安规底线保留"
+                      % spec.module)
+        blocked = True
+    if rule_off:
+        config.reject("安全关键规则 %s 不可被配置关闭，已按安规底线保留"
+                      % spec.rule_id)
+        blocked = True
+    if _rank(configured) < _rank(spec.severity):
         config.reject("安全关键规则 %s 不可被配置降级（%s→%s），已按声明等级执行"
-                      % (spec.rule_id, cfg_severity, spec.severity))
-        return Resolution(enabled=True, severity=spec.severity, blocked=True,
-                          reason="safety-critical: downgrade rejected")
+                      % (spec.rule_id, configured, spec.severity))
+        blocked = True
 
-    return Resolution(enabled=True, severity=spec.severity)
+    return Resolution(enabled=True, severity=spec.severity, blocked=blocked,
+                      reason="safety-critical: override rejected" if blocked else "")
