@@ -21,6 +21,7 @@ from ..rules.engine import RuleEngine
 from ..rules.finding import Finding
 from ..rules.modules import all_descriptors
 from ..rules.registry import RuleContext
+from ..rules.waiver import apply_waivers, load_waivers
 from .grouper import Cluster, group
 from .locator import Location, locate, zone_histogram
 from .planner import Plan, build_plan
@@ -33,10 +34,17 @@ SEVERITY_RANK = {"high": 3, "medium": 2, "low": 1}
 class LocatedFinding:
     finding: Finding
     location: Location
+    waiver: Optional[Any] = None
+
+    @property
+    def waived(self) -> bool:
+        return self.waiver is not None
 
     def to_dict(self) -> dict[str, Any]:
         out = self.finding.to_dict()
         out["location"] = self.location.to_dict()
+        if self.waiver is not None:
+            out["waiver"] = self.waiver.to_dict()
         return out
 
 
@@ -48,6 +56,9 @@ class ReviewResult:
     clusters: list[Cluster] = field(default_factory=list)
     rejected_overrides: list[str] = field(default_factory=list)
     zone_histogram: dict[str, int] = field(default_factory=dict)
+    waivers: list[Any] = field(default_factory=list)          # 本次生效的豁免
+    waiverRejected: list[str] = field(default_factory=list)   # 越权/无效豁免
+    waiverWarnings: list[str] = field(default_factory=list)   # 过期等提示
 
     # ---- 统计 ----
     def count(self, severity: str) -> int:
@@ -65,12 +76,14 @@ class ReviewResult:
         return len(self.located)
 
     def summary(self) -> dict[str, Any]:
+        waived = sum(1 for item in self.located if item.waived)
         return {
             "board": self.profile.name,
             "total": self.total,
             "high": self.count("high"),
             "medium": self.count("medium"),
             "low": self.count("low"),
+            "waived": waived,
             "clusters": len(self.clusters),
             "clusterHigh": sum(1 for c in self.clusters if c.severity == "high"),
             "modules": self.module_counts(),
@@ -88,6 +101,11 @@ class ReviewResult:
             "summary": self.summary(),
             "clusters": [c.to_dict() for c in self.clusters],
             "findings": [item.to_dict() for item in self.located],
+            "waivers": {
+                "active": [w.to_dict() for w in self.waivers],
+                "rejected": list(self.waiverRejected),
+                "warnings": list(self.waiverWarnings),
+            },
         }
 
 
@@ -99,7 +117,8 @@ def _engine(config: Optional[RuleConfig], command: str) -> RuleEngine:
 
 
 def build_review(board: Any, config: Optional[RuleConfig] = None,
-                 command: str = "") -> ReviewResult:
+                 command: str = "",
+                 waivers: Optional[Any] = None) -> ReviewResult:
     engine = _engine(config, command)
     profile = build_profile(board, engine.ctx)
 
@@ -116,19 +135,26 @@ def build_review(board: Any, config: Optional[RuleConfig] = None,
                                                            "", "", ""))
                for f in findings]
     clusters = group((item.finding, item.location.zone) for item in located)
+    apply_waivers(located, waivers)
 
     return ReviewResult(
         profile=profile, plan=plan, located=located, clusters=clusters,
         rejected_overrides=list(engine.config.rejected_overrides),
         zone_histogram=zone_histogram([item.location for item in located]),
+        waivers=list(getattr(waivers, "active", []) or []),
+        waiverRejected=list(getattr(waivers, "rejected", []) or []),
+        waiverWarnings=list(getattr(waivers, "warnings", []) or []),
     )
 
 
 def review_manifest(path: str, config_path: Optional[str] = None,
-                    command: str = "") -> ReviewResult:
+                    command: str = "",
+                    waiver_path: str = "") -> ReviewResult:
     from ..parser.manifest import parse_manifest
     config = RuleConfig.load(config_path) if config_path else RuleConfig()
-    return build_review(parse_manifest(path), config=config, command=command)
+    book = load_waivers(waiver_path, all_descriptors())
+    return build_review(parse_manifest(path), config=config, command=command,
+                        waivers=book)
 
 
 __all__ = ["ReviewResult", "LocatedFinding", "build_review", "review_manifest",

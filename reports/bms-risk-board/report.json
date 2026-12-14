@@ -303,6 +303,7 @@
     "high": 15,
     "medium": 15,
     "low": 1,
+    "waived": 0,
     "clusters": 17,
     "clusterHigh": 9,
     "modules": {
@@ -1851,5 +1852,18 @@
         "y": 275.0
       }
     }
-  ]
+  ],
+  "waivers": {
+    "active": [],
+    "rejected": [],
+    "warnings": []
+  },
+  "provenance": {
+    "tool": "bmsdou",
+    "version": "0.4.0",
+    "rulesetSha256": "7f814e179bcdf89447927b3aeb2d3d28475ea49a819aa404285334b06692050d",
+    "inputPath": "boards/bms-risk-board/ground-truth-manifest.json",
+    "inputSha256": "7227770a0c40b7b61dc49c850adc2ef7f817b752d17411e97b46ad7e685f5a88",
+    "command": "python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --out reports/bms-risk-board"
+  }
 }

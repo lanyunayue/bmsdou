@@ -23,10 +23,16 @@ from ..errors import BmsdouError
 from ..fix.apply import apply_plan, preview, render_apply_markdown, write_apply_log
 from ..fix.plan import FixPlan, build_plan
 from ..report.markdown import write_reports
+from ..report.provenance import build_provenance
 from ..rules.config import RuleConfig
+from ..rules.modules import all_descriptors
+from ..rules.waiver import load_waivers
 
 DEFAULT_CONFIG = os.path.join(os.path.dirname(os.path.dirname(__file__)),
                               "rules", "config.yaml")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__)))))
+DEFAULT_WAIVERS = os.path.join(ROOT, "waivers.yaml")
 
 
 def _load(path: str, client_cfg: Optional[dict[str, Any]] = None) -> Any:
@@ -68,7 +74,9 @@ def cmd_review(args: argparse.Namespace) -> int:
     config = RuleConfig.load(args.config or DEFAULT_CONFIG)
     board = _load(args.board, {"exe": args.exe, "timeout": args.timeout})
     command = "python -m bmsdou review %s --rule {rule}" % args.board
-    result = build_review(board, config=config, command=command)
+    waiver_path = "" if args.no_waivers else (args.waivers or DEFAULT_WAIVERS)
+    book = load_waivers(waiver_path, all_descriptors())
+    result = build_review(board, config=config, command=command, waivers=book)
 
     # 单规则回放：只打印指定规则的结论，不覆盖整板报告。
     if args.rule:
@@ -92,21 +100,33 @@ def cmd_review(args: argparse.Namespace) -> int:
         return 0 if items else 2
 
     outdir = args.out or os.path.join("reports", result.profile.name)
-    paths = write_reports(result, outdir, meta={
+    command = "python -m bmsdou review %s --out %s" % (args.board, outdir)
+    meta = {
         "source": "CLI 在线回读" if args.board.lower().endswith(".eprj3")
         else "ground-truth manifest（离线结构化数据）",
         "generated_at": time.strftime("%Y-%m-%d %H:%M"),
         "version": "bmsdou %s" % __version__,
-        "command": "python -m bmsdou review %s --out %s" % (args.board, outdir),
-    })
+        "command": command,
+        "provenance": build_provenance(args.board, command),
+    }
+    paths = write_reports(result, outdir, meta=meta)
     s = result.summary()
     print("板 %s：结论 %d 条（高 %d / 中 %d / 低 %d），风险簇 %d 个；规则 %d 跑 / %d 跳"
           % (s["board"], s["total"], s["high"], s["medium"], s["low"],
              s["clusters"], s["rulesRun"], s["rulesSkipped"]))
+    print("规则集指纹 sha256:%s ｜ 输入指纹 sha256:%s"
+          % (meta["provenance"]["rulesetSha256"][:16],
+             (meta["provenance"]["inputSha256"] or "n/a")[:16]))
+    if s.get("waived"):
+        print("工程豁免 %d 条（已标注，仍计入统计）" % s["waived"])
     print("报告：%s" % paths["markdown"])
     print("机读：%s" % paths["json"])
     if s["rejectedOverrides"]:
         print("配置越权已拦截：%s" % "；".join(s["rejectedOverrides"]))
+    for msg in result.waiverRejected:
+        print("豁免被拒：%s" % msg)
+    for msg in result.waiverWarnings:
+        print("豁免提示：%s" % msg)
     return 0 if s["total"] == 0 or s["high"] == 0 else 2
 
 
@@ -168,6 +188,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--rule", action="append", default=[],
                    help="只回放指定规则（可重复），用于证据回放")
     r.add_argument("--config", default="", help="规则配置 YAML")
+    r.add_argument("--waivers", default="", help="工程豁免 YAML（默认 <repo>/waivers.yaml）")
+    r.add_argument("--no-waivers", action="store_true", help="本次不加载任何豁免")
     r.set_defaults(func=cmd_review)
 
     f = sub.add_parser("fix", help="生成整改计划，可选 CLI 回写")

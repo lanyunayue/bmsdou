@@ -1,0 +1,30 @@
+# 工程豁免清单（模板）
+#
+# 用法：复制为仓库根的 waivers.yaml 后生效，`python -m bmsdou review` 会自动加载；
+# 也可以用 `--waivers <path>` 指定，或用 `--no-waivers` 临时忽略全部豁免。
+#
+# 纪律边界（越权一律拒绝并在报告第五章留痕）：
+#   * 必须同时写 ruleId 与 ref —— 只写规则 ID 等于关规则，不接受；
+#   * reason / owner / expires 三样缺一不可，不接受永久豁免；
+#   * 高危结论和高危安全关键模块（hv_isolation）不允许豁免；
+#   * 被豁免的结论仍然出现在报告明细与统计里，只是标注「已豁免」。
+#
+# 字段：
+#   ruleId   规则 ID（与报告里的 `规则：` 一致）
+#   ref      位号（必须是证据里真实存在的位号）
+#   reason   为什么可以接受（写工程事实，不写「已知问题」这类空话）
+#   owner    责任人（谁签字接受这个风险）
+#   expires  到期日 YYYY-MM-DD，到期自动失效，需要重新评估
+#   ticket   可选，关联单号
+
+version: 1
+
+waivers: []
+# 示例（取消注释后按实际修改）：
+# waivers:
+#   - ruleId: layout.can_termination
+#     ref: R7
+#     reason: 终端电阻已换 120Ω 1% 贴片件，图纸标注值未同步刷新，实测 119.6Ω
+#     owner: 硬件组 / 张工
+#     expires: 2027-03-31
+#     ticket: RS035-112

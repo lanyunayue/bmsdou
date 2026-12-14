@@ -16,6 +16,7 @@ import time
 from typing import Any, Optional
 
 from ..agent.review import ReviewResult, LocatedFinding
+from .provenance import scrub_obj, scrub_paths
 
 MODULE_NAMES = {
     "bom_margin": "BOM 裕量",
@@ -42,6 +43,7 @@ def _ev_line(ev: Any) -> str:
 def render_markdown(result: ReviewResult, meta: Optional[dict[str, Any]] = None) -> str:
     meta = meta or {}
     s = result.summary()
+    prov = meta.get("provenance") or {}
     lines: list[str] = []
     add = lines.append
 
@@ -51,6 +53,10 @@ def render_markdown(result: ReviewResult, meta: Optional[dict[str, Any]] = None)
     add("> 生成时间：%s ｜ 规则引擎：%s" % (
         meta.get("generated_at", time.strftime("%Y-%m-%d %H:%M")),
         meta.get("version", "")))
+    if prov.get("rulesetSha256"):
+        add("> 规则集指纹：`sha256:%s` ｜ 输入指纹：`sha256:%s`"
+            % (prov.get("rulesetSha256", "")[:16],
+               (prov.get("inputSha256") or "n/a")[:16]))
     add("> 复算命令：`%s`" % meta.get(
         "command", "python -m bmsdou review <board> --out reports/"))
     add("")
@@ -75,6 +81,9 @@ def render_markdown(result: ReviewResult, meta: Optional[dict[str, Any]] = None)
     if s["zones"]:
         add("- 分区分布：%s" % "、".join("%s 区 %d 条" % (z, n)
                                         for z, n in sorted(s["zones"].items())))
+    if s.get("waived"):
+        add("- 工程豁免：**%d** 条结论已被工程接受（有责任人与到期日，见第五章），"
+            "仍计入上列统计，不会凭空消失" % s["waived"])
     if s["rejectedOverrides"]:
         add("- **配置越权已拦截**：%s" % "；".join(s["rejectedOverrides"]))
     add("")
@@ -94,8 +103,10 @@ def render_markdown(result: ReviewResult, meta: Optional[dict[str, Any]] = None)
         for idx, item in enumerate(items, start=1):
             f = item.finding
             loc = item.location
-            add("**%d. [%s] %s**" % (idx, SEVERITY_NAMES.get(f.severity, f.severity),
-                                     f.title))
+            tag = SEVERITY_NAMES.get(f.severity, f.severity)
+            if item.waived:
+                tag += "·已豁免"
+            add("**%d. [%s] %s**" % (idx, tag, f.title))
             add("")
             add("- 判定：%s" % f.message)
             add("- 位置：%s 区（%s）%s" % (loc.zone, loc.zoneLabel,
@@ -106,6 +117,8 @@ def render_markdown(result: ReviewResult, meta: Optional[dict[str, Any]] = None)
                     add("  - %s" % _ev_line(ev))
             if f.confidence != "deterministic":
                 add("- 置信度：%s（证据不足，待人工复核）" % f.confidence)
+            if item.waived:
+                add("- 豁免：%s" % item.waiver.line())
             add("- 规则：`%s`" % f.rule_id)
             if f.evidences and f.evidences[0].command:
                 add("- 复现：`%s`" % f.evidences[0].command)
@@ -134,24 +147,51 @@ def render_markdown(result: ReviewResult, meta: Optional[dict[str, Any]] = None)
     add("```")
     add("")
 
+    # ---- 五、豁免与拦截（有内容才写）
+    if result.waivers or result.waiverRejected or result.waiverWarnings:
+        add("## 五、工程豁免与越权拦截")
+        add("")
+        if result.waivers:
+            add("生效豁免 %d 条（结论仍在明细里，只是标记为工程已接受）："
+                % len(result.waivers))
+            for w in result.waivers:
+                add("- `%s` · 位号 %s —— %s" % (w.rule_id, w.ref, w.line()))
+            add("")
+        if result.waiverRejected:
+            add("被拒的豁免 %d 条（安全关键 / 高危 / 缺字段，一律不生效）："
+                % len(result.waiverRejected))
+            for msg in result.waiverRejected:
+                add("- %s" % msg)
+            add("")
+        if result.waiverWarnings:
+            add("豁免状态提示：")
+            for msg in result.waiverWarnings:
+                add("- %s" % msg)
+            add("")
+
     add("---")
     add("")
     add("本报告只做静态图纸筛查，不替代测试台实测、热/EMC 仿真与安规认证；"
         "整改建议须由工程师确认后执行。")
-    return "\n".join(lines)
+    return scrub_paths("\n".join(lines))
 
 
 def write_reports(result: ReviewResult, outdir: str,
                   meta: Optional[dict[str, Any]] = None,
                   stem: str = "report") -> dict[str, str]:
     """把 Markdown 与 JSON 两份报告写到 outdir，返回路径。"""
+    meta = meta or {}
     os.makedirs(outdir, exist_ok=True)
     md_path = os.path.join(outdir, stem + ".md")
     json_path = os.path.join(outdir, stem + ".json")
     with open(md_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(render_markdown(result, meta))
+    data = result.to_dict()
+    if meta.get("provenance"):
+        data["provenance"] = meta["provenance"]
+    data = scrub_obj(data)
     with open(json_path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(result.to_dict(), f, ensure_ascii=False, indent=2)
+        json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
     return {"markdown": md_path, "json": json_path}
 

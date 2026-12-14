@@ -175,8 +175,13 @@ class ApplyReport:
         return sum(1 for e in self.entries if not e.ok)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..report.provenance import build_provenance, public_path
+
+        prov = build_provenance(self.project)
         return {
-            "project": self.project, "board": self.board,
+            # 交付件不外带构建机绝对路径：工程路径脱敏，附输入指纹供核对是同一份工程
+            "project": public_path(self.project), "board": self.board,
+            "projectSha256": prov["inputSha256"],
             "started": self.started, "finished": self.finished,
             "applied": self.ok_count, "failed": self.failed_count,
             "entries": [e.to_dict() for e in self.entries],
@@ -301,8 +306,10 @@ def write_apply_log(report: ApplyReport, path: str) -> str:
 
 
 def render_apply_markdown(report: ApplyReport) -> str:
+    from ..report.provenance import public_path
+
     lines = ["# 回写执行记录", ""]
-    lines.append("- 工程：`%s`" % report.project)
+    lines.append("- 工程：`%s`" % public_path(report.project))
     lines.append("- 板名：%s" % (report.board or "-"))
     lines.append("- 起止：%s → %s" % (report.started, report.finished))
     lines.append("- 结果：成功 %d 条，失败 %d 条" % (report.ok_count,

@@ -58,9 +58,19 @@ python -m bmsdou fix boards/bms-risk-board/ground-truth-manifest.json \
   --plan-out reports/bms-risk-board/fix-plan.json --plan-md reports/bms-risk-board/fix-plan.md
 python -m bmsdou fix boards/bms-risk-board/ground-truth-manifest.json \
   --apply build/fixdemo/bms-risk-board.eprj3 --log reports/bms-risk-board/apply-log.json
+
+# 工程豁免（可选）：默认读仓库根 waivers.yaml；--no-waivers 可全部忽略
+python -m bmsdou review boards/bms-risk-board/ground-truth-manifest.json --no-waivers
+
+# 报告快照：确认口径变更为预期后显式更新
+python tools/update_snapshots.py
 ```
 
 三个可运行案例（含安装、命令与预期输出）见 [`docs/quickstart.md`](docs/quickstart.md)。
+
+报告自带两枚指纹——**规则集 sha256**（规则源码 + 器件库 + 阈值配置）与**输入 sha256**，
+配合同一条复算命令，任何人都能验证「这份结论是哪一版代码、对哪一份数据跑出来的」。
+规则或器件库改动会被 `tests/test_snapshot.py` 的快照比对先行拦下，不靠人记。
 
 ## 目录结构
 
@@ -71,18 +81,23 @@ repo/
     agent.md            阶段 4：调度 / 定位 / 聚簇口径
     report-format.md    阶段 4：报告字段与证据链格式
     fix-flow.md         阶段 4：整改计划 + 干跑验证 + 真机回写流程
+    waiver.md           工程豁免口径（责任人 / 到期日 / 安全关键拒绝）
     quickstart.md       三个可运行案例（安装 / 命令 / 预期输出）
     rules/              五大规则模块机理文档（阶段 3）
     multi-model.md      多模型实测记录（阶段 5）
   boards/               .eprj3 演示工程：风险版 / 整改版 + ground-truth manifest
   tools/eda/            阶段 1 建板工具：CLI 封装、原理图生成器、截图与自洽校验
+  tools/update_snapshots.py  报告快照更新（仅在确认口径变更为预期时使用）
+  waivers.example.yaml  工程豁免模板
+  tests/snapshots/      双板报告规范化快照（防口径漂移）
   src/bmsdou/
     cli/                CLI 封装：版本握手 / 超时 / 降级上报 / 异常分类
     models.py           结构化数据模型（器件 / 网络 / 引脚 / 走线 / 图页）
     parser/             工程索引解析、manifest 基线解析、在线回读解析
     rules/              规则引擎（阶段 3R）：器件库 / 电路分析底座 / 证据模型 / 优先级链 / 五大模块
+    rules/waiver.py     工程豁免：责任人 / 到期日 / 安全关键拒绝
     agent/              阶段 4：画像 / 调度 / 坐标定位 / 风险聚类 / 审查编排
-    report/             阶段 4：Markdown + JSON 双格式报告
+    report/             阶段 4：Markdown + JSON 双格式报告 + 溯源指纹 + 快照
     fix/                阶段 4：整改计划 / 干跑验证 / 真机回写与回读校验
     cli/main.py         命令行入口：review / fix / doctor
     evaluate.py         双板指标评测脚本（检出率 / 误报率 / 清零率）

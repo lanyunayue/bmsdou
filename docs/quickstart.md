@@ -70,3 +70,30 @@ python -m bmsdou fix boards/bms-risk-board/ground-truth-manifest.json \
 
 预期：3 条自动项里 D1 换型成功并回读校验；F1、U5 因 EDA 符号几何校验被拒，自动降级人工，
 拒绝原因逐条写进日志。退出码 3 表示有失败项（预期行为，不是崩溃）。
+
+## 附二：报告自证与快照
+
+每份报告头都带两枚指纹，任何人可以核对"这份结论是哪一版代码、对哪份数据跑出来的"：
+
+```
+> 规则集指纹：`sha256:7f814e179bcdf894` ｜ 输入指纹：`sha256:7227770a0c40b7b6`
+```
+
+规则源码、器件库、阈值配置改一个字节，规则集指纹就变。报告里的路径一律脱敏，
+不外带盘符与本机目录。
+
+口径若被改动，`python run_tests.py` 里的快照比对会先红：
+
+```
+python tools/update_snapshots.py    # 确认是预期变更后才跑，并在 commit 里写原因
+```
+
+## 附三：工程豁免
+
+```bash
+cp waivers.example.yaml waivers.yaml    # 按需填写，默认会被自动加载
+python -m bmsdou review <board> --no-waivers   # 临时忽略全部豁免
+```
+
+高危结论与高压隔离模块**不接受豁免**，越权尝试会被拒绝并写进报告第五章；
+被豁免的结论仍留在明细与统计里，只多一行责任人与到期日。详见 [`waiver.md`](waiver.md)。

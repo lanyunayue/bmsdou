@@ -1,7 +1,8 @@
 # Bmsdou 设计风险前置筛查报告 · bms-fixed-board
 
 > 数据来源：ground-truth manifest（离线结构化数据）
-> 生成时间：2026-12-10 11:40 ｜ 规则引擎：bmsdou 0.3.1
+> 生成时间：2026-12-14 12:20 ｜ 规则引擎：bmsdou 0.4.0
+> 规则集指纹：`sha256:7f814e179bcdf894` ｜ 输入指纹：`sha256:ab850928f87ace60`
 > 复算命令：`python -m bmsdou review boards/bms-fixed-board/ground-truth-manifest.json --out reports/bms-fixed-board`
 
 ## 一、结论概览

@@ -332,6 +332,7 @@
     "high": 0,
     "medium": 0,
     "low": 0,
+    "waived": 0,
     "clusters": 0,
     "clusterHigh": 0,
     "modules": {},
@@ -341,5 +342,18 @@
     "rejectedOverrides": []
   },
   "clusters": [],
-  "findings": []
+  "findings": [],
+  "waivers": {
+    "active": [],
+    "rejected": [],
+    "warnings": []
+  },
+  "provenance": {
+    "tool": "bmsdou",
+    "version": "0.4.0",
+    "rulesetSha256": "7f814e179bcdf89447927b3aeb2d3d28475ea49a819aa404285334b06692050d",
+    "inputPath": "boards/bms-fixed-board/ground-truth-manifest.json",
+    "inputSha256": "ab850928f87ace603400febd810a7eb11d8344a2b52ab0fe75af30c55071dd06",
+    "command": "python -m bmsdou review boards/bms-fixed-board/ground-truth-manifest.json --out reports/bms-fixed-board"
+  }
 }

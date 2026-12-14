@@ -1,8 +1,9 @@
 {
-  "project": "D:\\bmsdou\\build\\fixdemo\\bms-risk-board.eprj3",
+  "project": "fixdemo/bms-risk-board.eprj3",
   "board": "bms-risk-board.eprj3",
-  "started": "2026-12-10 11:40:15",
-  "finished": "2026-12-10 11:40:49",
+  "projectSha256": "865237567b64778b98b797b3f344f2961d94a798c8bd236ea1c95c089d3c5ae0",
+  "started": "2026-12-14 12:20:48",
+  "finished": "2026-12-14 12:21:22",
   "applied": 1,
   "failed": 2,
   "entries": [
@@ -24,7 +25,7 @@
       "rejectedBy": "eda_symbol_geometry",
       "attempts": [
         "nSMD075-33V: REPLACE_REJECTED 符号外框宽度偏差超过 5%（当前 31，目标 21）（目标器件 libraryUuid=0819f05c4eef4c71ace90d822a990e87 name=nSMD075-33V，当前器件 primitiveId=3e0a098350db6d0b）",
-        "JK-nSMD075/24V: REPLACE_REJECTED 符号外框宽度偏差超过 5%（当前 31，目标 21）（目标器件 libraryUuid=0819f05c4eef4c71ace90d822a990e87 name=JK-nSMD075/24V，当前器件 primitiveId=3e0a098350db6d0b）",
+        "JK-nSMD075/24V: 库中找不到",
         "1812L300/24GR: REPLACE_REJECTED 符号外框宽度偏差超过 5%（当前 31，目标 21）（目标器件 libraryUuid=0819f05c4eef4c71ace90d822a990e87 name=1812L300/24GR，当前器件 primitiveId=3e0a098350db6d0b）"
       ],
       "error": "replace 失败: {\"code\":\"REPLACE_REJECTED\",\"message\":\"符号外框宽度偏差超过 5%（当前 31，目标 21）（目标器件 libraryUuid=0819f05c4eef4c71ace90d822a990e87 name=1812L300/24GR，当前器件 primitiveId=3e0a098350db6d0b）\"}"
