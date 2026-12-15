@@ -4,6 +4,8 @@
     python -m bmsdou review <board> --out reports/        # 出一份审查报告（含调度日志）
     python -m bmsdou fix <board> --plan-out plan.json     # 生成整改计划（含干跑验证）
     python -m bmsdou fix <board> --apply <工程.eprj3>     # 走 CLI 回写 + 回读复查
+    python -m bmsdou eco <board> --project <工程> --out <目录> --apply
+                                                          # 纯文件级 ECO（不依赖桌面 GUI）
     python -m bmsdou doctor                               # CLI 版本握手
 
 `<board>` 可以是 ground-truth manifest，也可以是 `.eprj3` 工程（自动走 CLI 在线回读）。
@@ -77,6 +79,38 @@ def _load_online(path: str, cfg: dict[str, Any]) -> Any:
             pass
 
 
+def _llm_explain(result: Any, args: argparse.Namespace) -> dict[str, Any]:
+    """模型机理解释（默认路径）：检测到 Key 就调，调崩显式降级，绝不改结论。"""
+    from ..agent import llm as llm_mod
+
+    if getattr(args, "no_llm", False):
+        return {"status": "disabled", "reason": "--no-llm"}
+    findings = [item.finding.to_dict() for item in result.located]
+    if not findings:
+        return {"status": "skipped", "reason": "本板无结论可解释"}
+    preferred = getattr(args, "llm_provider", "") or ""
+    provider = llm_mod.pick_provider(preferred)
+    if not provider:
+        return {"status": "skipped",
+                "reason": "未检测到任何厂商 API Key（%s）"
+                          % " / ".join(llm_mod.missing_env_names()),
+                "findings": len(findings)}
+    t0 = time.time()
+    res = llm_mod.explain_findings(provider, findings,
+                                   model=getattr(args, "llm_model", "") or "")
+    out: dict[str, Any] = {
+        "provider": res.provider, "model": res.model,
+        "status": "ok" if res.ok else "failed",
+        "reason": res.error, "findings": len(findings),
+        "chars": len(res.text or ""),
+        "elapsedMs": int((time.time() - t0) * 1000),
+        "usage": res.usage,
+    }
+    if res.ok:
+        out["text"] = res.text
+    return out
+
+
 def cmd_review(args: argparse.Namespace) -> int:
     config = RuleConfig.load(args.config or DEFAULT_CONFIG)
     board = _load(args.board, {"exe": args.exe, "timeout": args.timeout})
@@ -116,7 +150,18 @@ def cmd_review(args: argparse.Namespace) -> int:
         "command": command,
         "provenance": build_provenance(args.board, command),
     }
+    meta["llm"] = _llm_explain(result, args)
     paths = write_reports(result, outdir, meta=meta)
+    lm = meta["llm"]
+    if lm.get("status") == "ok":
+        print("模型解释：%s / %s ｜ 成功（%d 条结论，%d 字，%d ms）"
+              % (lm.get("provider"), lm.get("model"), lm.get("findings", 0),
+                 lm.get("chars", 0), lm.get("elapsedMs", 0)))
+    elif lm.get("status") == "skipped":
+        print("模型解释：跳过（%s）" % lm.get("reason"))
+    elif lm.get("status") == "failed":
+        print("模型解释：%s / %s ｜ 失败（%s），已降级为规则结论"
+              % (lm.get("provider"), lm.get("model"), lm.get("reason")))
     if args.sarif:
         sarif_path = write_sarif(result, args.sarif, meta=meta)
         paths["sarif"] = sarif_path
@@ -171,6 +216,93 @@ def cmd_fix(args: argparse.Namespace) -> int:
     return 0 if report.failed_count == 0 and not report.errors else 3
 
 
+def cmd_eco(args: argparse.Namespace) -> int:
+    """纯文件级 ECO 闭环：提案 → 副本落盘 → 官方格式复验 →（可选）在线回读重跑规则。"""
+    from .. import eco as eco_mod
+
+    config = RuleConfig.load(args.config or DEFAULT_CONFIG)
+    board = _load(args.board, {"exe": args.exe, "timeout": args.timeout})
+    command = "python -m bmsdou eco %s --project %s" % (args.board, args.project)
+    result = build_review(board, config=config, command=command)
+    plan = build_plan(result, board, config=config)
+
+    proj_dir, _eprj = eco_mod.resolve_project(args.project)
+    if os.path.abspath(args.out) == os.path.abspath(proj_dir):
+        raise BmsdouError("--out 不能等于源工程目录（不覆盖原件）", {"out": args.out})
+    attrs, ref_to_cid = eco_mod.read_project_index(proj_dir)
+    edits, skipped = eco_mod.propose(plan, board, attrs, ref_to_cid)
+
+    print("ECO 提案：%d 条可落盘 / %d 条跳过（整改计划 %d 条操作，其中自动 %d 条）"
+          % (len(edits), len(skipped), len(plan.ops), plan.auto_count))
+    for e in edits:
+        print("  [%s] %s  %s：%s → %s（规则 %s）"
+              % (e.op_id, e.ref, e.attr, e.old, e.new, "、".join(e.rule_ids) or "-"))
+        if e.stale_fields:
+            print("       需人工同步：%s" % "、".join(e.stale_fields))
+    for sk in skipped:
+        print("  跳过 %s %s：%s" % (sk.get("opId", ""), sk.get("ref", ""),
+                                 sk.get("reason", "")))
+
+    if not args.apply:
+        print("（预览模式：加 --apply 才写改版工程副本）")
+        return 0
+
+    from ..cli.client import DEFAULT_EXE
+    res = eco_mod.apply_eco(args.project, args.out, edits,
+                            exe=args.exe or DEFAULT_EXE, validate=True)
+    before = result.summary()
+    report: dict[str, Any] = {
+        "board": getattr(board, "name", args.board),
+        "project": res["project"], "outProject": res["outProject"],
+        "outEprj3": res["outEprj3"], "generatedAt": eco_mod.now_stamp(),
+        "applied": [e.to_dict() for e in res["applied"]],
+        "skipped": skipped + res["skipped"],
+        "changedFiles": res["changedFiles"],
+        "beforeSha256": res["beforeSha256"], "afterSha256": res["afterSha256"],
+        "validate": res["validate"],
+        "summary": {
+            "findingsBefore": before["total"], "highBefore": before["high"],
+            "findingsAfter": None, "highAfter": None,
+            "cleared": None,
+        },
+    }
+    for e in report["applied"]:
+        e["status"] = "applied"
+
+    v = res["validate"]
+    if v.get("ok") is None:
+        print("格式复验：未执行（%s）" % v.get("skipped", ""))
+    else:
+        print("格式复验：error=%s（%s）" % (v.get("error"), "通过" if v.get("ok") else "未通过"))
+
+    if args.verify_online:
+        try:
+            after_board = _load_online(res["outEprj3"],
+                                       {"exe": args.exe, "timeout": args.timeout})
+            after = build_review(after_board, config=config,
+                                 command=command + " --verify-online")
+            a = after.summary()
+            report["summary"]["findingsAfter"] = a["total"]
+            report["summary"]["highAfter"] = a["high"]
+            report["summary"]["cleared"] = before["total"] - a["total"]
+            report["verification"] = {"online": True, "after": a}
+            print("在线复验：改前 %d 条（高 %d）→ 改后 %d 条（高 %d），清零 %d 条"
+                  % (before["total"], before["high"], a["total"], a["high"],
+                     before["total"] - a["total"]))
+        except BmsdouError as exc:
+            report["verification"] = {"online": False, "error": str(exc)}
+            print("在线复验跳过：%s" % exc)
+
+    json_path = args.report_json or os.path.join(args.out, "eco-record.json")
+    md_path = args.report_md or os.path.join(args.out, "eco-record.md")
+    eco_mod.write_report(report, json_path, md_path)
+    print("ECO 记录：%s" % json_path)
+    print("ECO 记录：%s" % md_path)
+    if v.get("ok") is False:
+        return 3
+    return 0
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     from ..cli.client import DEFAULT_EXE, EdaClient
     client = EdaClient(args.exe or DEFAULT_EXE, timeout=60)
@@ -203,6 +335,11 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--config", default="", help="规则配置 YAML")
     r.add_argument("--waivers", default="", help="工程豁免 YAML（默认 <repo>/waivers.yaml）")
     r.add_argument("--no-waivers", action="store_true", help="本次不加载任何豁免")
+    r.add_argument("--no-llm", action="store_true",
+                   help="跳过模型机理解释（默认：检测到任一厂商 API Key 就调用）")
+    r.add_argument("--llm-provider", default="",
+                   help="指定模型厂商（deepseek/qwen/glm/kimi/doubao）")
+    r.add_argument("--llm-model", default="", help="覆盖该厂商默认模型名")
     r.set_defaults(func=cmd_review)
 
     f = sub.add_parser("fix", help="生成整改计划，可选 CLI 回写")
@@ -213,6 +350,18 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--log", default="", help="回写执行日志路径")
     f.add_argument("--config", default="", help="规则配置 YAML")
     f.set_defaults(func=cmd_fix)
+
+    e = sub.add_parser("eco", help="纯文件级 ECO：改版 → 官方格式复验（不需要桌面 GUI）")
+    e.add_argument("board", help="ground-truth manifest 或 .eprj3")
+    e.add_argument("--project", required=True, help="要改版的工程目录或 .eprj3")
+    e.add_argument("--out", required=True, help="改版工程副本输出目录（不覆盖原件）")
+    e.add_argument("--apply", action="store_true", help="写入改版副本（否则只预览提案）")
+    e.add_argument("--verify-online", action="store_true",
+                   help="改版后用 lceda-pro CLI 在线回读并重跑规则，给出改前/改后对照")
+    e.add_argument("--report-json", default="", help="ECO 记录 JSON 输出路径")
+    e.add_argument("--report-md", default="", help="ECO 记录 Markdown 输出路径")
+    e.add_argument("--config", default="", help="规则配置 YAML")
+    e.set_defaults(func=cmd_eco)
 
     d = sub.add_parser("doctor", help="CLI 版本握手")
     d.set_defaults(func=cmd_doctor)
