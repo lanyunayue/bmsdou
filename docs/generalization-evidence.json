@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15 16:17:02",
+  "generatedAt": "2026-12-15 16:36:30",
   "purpose": "泛化验证：证明解析器对非 BMS 自建样板的异质工程全链路可跑通",
   "samples": [
     {
@@ -7,7 +7,7 @@
       "source": "嘉立创 EDA 官方 CLI 练习教程（555 呼吸灯），经 lceda-pro 在线回读固化的结构化数据",
       "thirdParty": false,
       "note": "非本项目 BMS 自建样板；用于验证解析器对异质电路的全链路能力。非开源广场工程。",
-      "started": "2026-12-15 16:17:02",
+      "started": "2026-12-15 16:36:30",
       "exists": true,
       "parsed": true,
       "componentCount": 10,
@@ -43,7 +43,7 @@
       ],
       "tracebackFree": true,
       "inputSha256": "647b3267ebfb3d87f4964f8c5ef865850abf5e31414abdbd6021a0a6b3fcc9e9",
-      "rulesetSha256": "7f814e179bcdf89447927b3aeb2d3d28475ea49a819aa404285334b06692050d",
+      "rulesetSha256": "f4d9d8681a7f18e3383aff77e699d4d4019d4ed4b0f139fe56dac06dc9f3f92c",
       "facts": {
         "opened": true,
         "structuredParse": true,
@@ -57,7 +57,7 @@
       "source": "同上工程的 .eprj3 原始工程，走真实 CLI 在线回读（需 EDA 4.1.126+）",
       "thirdParty": false,
       "note": "验证在线回读链路；无 EDA 环境时自动跳过并标注，不算失败。",
-      "started": "2026-12-15 16:17:02",
+      "started": "2026-12-15 16:36:30",
       "exists": true,
       "parsed": true,
       "componentCount": 10,
@@ -93,7 +93,7 @@
       ],
       "tracebackFree": true,
       "inputSha256": "3a9476175be2bb4a13d50042895a2ba8480cbd5f4176b2fade15cfb1c8b1f070",
-      "rulesetSha256": "7f814e179bcdf89447927b3aeb2d3d28475ea49a819aa404285334b06692050d",
+      "rulesetSha256": "f4d9d8681a7f18e3383aff77e699d4d4019d4ed4b0f139fe56dac06dc9f3f92c",
       "facts": {
         "opened": true,
         "structuredParse": true,
@@ -101,8 +101,58 @@
         "noForcedFindings": true
       },
       "name": "555-practice-online"
+    },
+    {
+      "path": "thirdparty/EthBridge_Hardware/EthBridge.eprj3",
+      "source": "GitHub BaLuoBiYa/EthBridge_Hardware @54383f7（GPL-3.0）EtherCAT 桥接板",
+      "thirdParty": true,
+      "note": "真实第三方开源硬件工程（6 页原理图，79 器件），不是本项目自建板；用 python tools/fetch_thirdparty.py 拉取后自动纳入（不打包进仓库）。",
+      "started": "2026-12-15 16:36:44",
+      "exists": true,
+      "parsed": true,
+      "componentCount": 79,
+      "netCount": 141,
+      "pinCount": 253,
+      "total": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "rulesRun": 7,
+      "rulesSkipped": 20,
+      "skipReasons": [
+        "板上不存在TVS，判定前提不成立",
+        "板上不存在继电器，判定前提不成立",
+        "板上不存在MCU，判定前提不成立",
+        "板上不存在晶振，判定前提不成立",
+        "板上不存在驱动器、MCU，判定前提不成立",
+        "板上不存在光耦，判定前提不成立",
+        "板上不存在分流电阻，判定前提不成立",
+        "板上不存在继电器、高压域，判定前提不成立",
+        "板上不存在连接器、分流电阻，判定前提不成立",
+        "板上不存在高压域，判定前提不成立",
+        "板上不存在分流电阻，判定前提不成立",
+        "板上不存在分流电阻、运放，判定前提不成立",
+        "板上不存在CAN 总线，判定前提不成立",
+        "板上不存在晶振，判定前提不成立",
+        "板上不存在MCU，判定前提不成立",
+        "板上不存在指示灯，判定前提不成立",
+        "板上不存在光耦，判定前提不成立",
+        "板上不存在继电器，判定前提不成立",
+        "板上不存在线性稳压，判定前提不成立",
+        "板上不存在运放，判定前提不成立"
+      ],
+      "tracebackFree": true,
+      "inputSha256": "f5e10dd7c9a3d2902a8ad9423dcb195508fdbc28bc56b7705db9a41274150d72",
+      "rulesetSha256": "f4d9d8681a7f18e3383aff77e699d4d4019d4ed4b0f139fe56dac06dc9f3f92c",
+      "facts": {
+        "opened": true,
+        "structuredParse": true,
+        "skipExplained": true,
+        "noForcedFindings": true
+      },
+      "name": "EthBridge_Hardware"
     }
   ],
   "atLeastOneFullChain": true,
-  "thirdPartySampleCount": 0
+  "thirdPartySampleCount": 1
 }

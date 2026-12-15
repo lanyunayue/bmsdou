@@ -55,6 +55,15 @@ SAMPLES = [
         "online": True,
         "note": "验证在线回读链路；无 EDA 环境时自动跳过并标注，不算失败。",
     },
+    {
+        "name": "EthBridge_Hardware",
+        "path": "thirdparty/EthBridge_Hardware/EthBridge.eprj3",
+        "source": "GitHub BaLuoBiYa/EthBridge_Hardware @54383f7（GPL-3.0）EtherCAT 桥接板",
+        "third_party": True,
+        "online": True,
+        "note": "真实第三方开源硬件工程（6 页原理图，79 器件），不是本项目自建板；"
+                "用 python tools/fetch_thirdparty.py 拉取后自动纳入（不打包进仓库）。",
+    },
 ]
 
 
@@ -156,8 +165,12 @@ def main(argv: list[str]) -> int:
         1 for s in evidence["samples"] if s.get("thirdParty") and s.get("parsed"))
     print("\n全链路可跑通（至少一个异质样本）：%s"
           % ("是" if evidence["atLeastOneFullChain"] else "否"))
-    print("其中第三方开源工程样本：%d 个（需用户侧登录后补充，当前不伪造）"
-          % evidence["thirdPartySampleCount"])
+    if evidence["thirdPartySampleCount"]:
+        print("其中第三方真实开源工程样本：%d 个（已拉取并全链路跑通）"
+              % evidence["thirdPartySampleCount"])
+    else:
+        print("其中第三方真实开源工程样本：0 个（未拉取，运行 "
+              "python tools/fetch_thirdparty.py 获取）")
 
     if args.out:
         out = args.out if os.path.isabs(args.out) else os.path.join(_ROOT, args.out)
