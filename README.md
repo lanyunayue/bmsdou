@@ -19,7 +19,8 @@
 | 8 | 异常输入容错 | 全链路零崩溃，优雅报错（演示视频含此演示） | 🔶 代码层达标（147 例测试含 10 项异常路径 + CLI 分类实测）；演示视频待阶段 6 |
 | 9 | 多模型兼容 | ≥5 家厂商同版本同套样例实测，见 `docs/multi-model.md` | 🔶 5 家适配框架 + 反幻觉 prompt + 一键实测脚本就绪（9 例单测）；真实实测待用户侧 API Key，不伪造 |
 | 10 | 演示视频 | 使用场景 + 操作演示（含异常处理）+ 对照立项目标逐项核验 | ⬜ |
-| 11 | 连续提交 | 建仓起真实、连续 commit（建仓须待主办方审核通过），无临近截止一次性上传 | ⬜ |
+| 11 | 连续提交 | 建仓起真实、连续 commit（建仓须待主办方审核通过），无临近截止一次性上传 | 🔶 远程 16 个真实 commit 可见，持续提交中 |
+| 12 | 泛化验证 | 选取立创开源广场开源工程，全链路可跑通（立项承诺） | 🔶 异质工程（官方 555 练习板）全链路跑通、证据固化；开源广场工程待用户侧登录补充，不伪造 |
 
 ## 边界声明
 
@@ -94,11 +95,14 @@ repo/
     rules/              五大规则模块机理文档（阶段 3）
     RULE_INDEX.md       27 条规则权威清单（从 descriptor 自动生成，勿手改）
     multi-model.md      多模型实测记录（阶段 5：框架就绪，实测待 Key）
+    generalization.md   泛化验证（异质工程全链路 + 开源广场工程待补）
+    generalization-evidence.json  泛化验证结构化证据（可逐字段核对）
   boards/               .eprj3 演示工程：风险版 / 整改版 + ground-truth manifest
   tools/eda/            阶段 1 建板工具：CLI 封装、原理图生成器、截图与自洽校验
-  tools/gen_rule_docs.py    规则清单生成器（--check 校验是否最新）
-  tools/probe_models.py     多模型一键实测矩阵（读环境变量 Key）
-  tools/update_snapshots.py 报告快照更新（仅在确认口径变更为预期时使用）
+  tools/gen_rule_docs.py       规则清单生成器（--check 校验是否最新）
+  tools/probe_models.py        多模型一键实测矩阵（读环境变量 Key）
+  tools/generalization_check.py 泛化验证（任意工程全链路 + 结构化证据）
+  tools/update_snapshots.py    报告快照更新（仅在确认口径变更为预期时使用）
   waivers.example.yaml  工程豁免模板
   tests/snapshots/      双板报告规范化快照（防口径漂移）
   src/bmsdou/
