@@ -29,6 +29,15 @@ EXPECTED_BRIDGE = "4.1.126"
 NOISE_MARKER = "WSALookupServiceBegin"
 
 
+def _minor_series(version: str) -> str:
+    """取版本的主.次两段（如 4.1.128.eafc08c8 → 4.1），忽略补丁号。
+
+    握手 note 只在主/次版本线与期望不一致时提示；补丁号差异属于正常兼容范围，
+    不应报"主版本不一致"误导现场工程师。
+    """
+    return ".".join(str(version or "").split(".")[:2])
+
+
 @dataclass
 class Capability:
     """握手结果（降级上报用的结构化事实）。"""
@@ -202,8 +211,8 @@ class EdaClient:
             raise VersionMismatch(
                 "版本不容：bridge=%s 期望=%s" % (bridge, EXPECTED_BRIDGE),
                 {"bridge": bridge, "expected": EXPECTED_BRIDGE, "doctor": doctor})
-        if bridge and not bridge.startswith(EXPECTED_BRIDGE):
-            notes.append("bridge 版本 %s 与期望 %s 主版本不一致，已按兼容模式继续"
+        if bridge and _minor_series(bridge) != _minor_series(EXPECTED_BRIDGE):
+            notes.append("bridge 版本 %s 与期望 %s 主/次版本不一致，已按兼容模式继续"
                          % (bridge, EXPECTED_BRIDGE))
 
         return Capability(connected=True, version_match=True, bridge_version=bridge,

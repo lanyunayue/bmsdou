@@ -19,7 +19,7 @@ from typing import Any, Optional
 
 from .. import __version__
 from ..agent.review import ReviewResult, build_review
-from ..errors import BmsdouError
+from ..errors import BmsdouError, ProjectNotFound
 from ..fix.apply import apply_plan, preview, render_apply_markdown, write_apply_log
 from ..fix.plan import FixPlan, build_plan
 from ..report.markdown import write_reports
@@ -36,7 +36,13 @@ DEFAULT_WAIVERS = os.path.join(ROOT, "waivers.yaml")
 
 
 def _load(path: str, client_cfg: Optional[dict[str, Any]] = None) -> Any:
-    """按扩展名选解析路径：manifest 走离线，.eprj3 走 CLI 在线回读。"""
+    """按扩展名选解析路径：manifest 走离线，.eprj3 走 CLI 在线回读。
+
+    入口先做存在性校验：文件缺失必须在碰 CLI 之前就归类为 ProjectNotFound，
+    否则 CLI 打开一个不存在的路径只会得到"工程未就绪"，被误判成工程损坏。
+    """
+    if not path or not os.path.isfile(path):
+        raise ProjectNotFound("输入文件不存在或不是文件：%s" % path, {"path": path})
     if path.lower().endswith(".manifest.json") or path.lower().endswith(".json"):
         from ..parser.manifest import parse_manifest
         return parse_manifest(path)
