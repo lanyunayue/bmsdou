@@ -19,3 +19,6 @@ Thumbs.db
 # 编辑器
 .idea/
 .vscode/
+
+# 第三方开源工程样本（拉取后本地存放，不打包进仓库，GPL-3.0）
+thirdparty/

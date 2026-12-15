@@ -1,6 +1,6 @@
 # 快速上手与三个测试案例
 
-> 阶段 5 ｜ 环境：Windows + Python 3.13+ + 嘉立创 EDA 专业版 4.1.126+（HALF_OFFLINE）
+> 阶段 6 ｜ 环境：Windows + Python 3.13+ + 嘉立创 EDA 专业版 4.1.126+（HALF_OFFLINE）
 
 ## 安装
 
@@ -70,6 +70,31 @@ python -m bmsdou review boards/bms-fixed-board/ground-truth-manifest.json --out 
 
 清零率 100%：28 条整改全部生效，且没有把规则关掉充数（27 条规则里 26 条照跑）。
 
+## 案例四：闭环改版 ECO（改工程 → 官方复验 → 改前/改后对照）
+
+不需要桌面 GUI：直接改原理图记录流里的器件属性，写完立刻用官方 `format validate` 校验，
+有 EDA 时再在线回读改后副本重跑规则。详见 [`eco.md`](eco.md)。
+
+```bash
+# 预览提案（不写文件）
+python -m bmsdou eco boards/bms-risk-board/ground-truth-manifest.json \
+  --project boards/bms-risk-board --out build/eco-risk-board
+
+# 落盘 + 全闭环复验（改前 31 → 改后 28，清零 3，格式 error=0）
+python -m bmsdou eco boards/bms-risk-board/ground-truth-manifest.json \
+  --project boards/bms-risk-board --out build/eco-risk-board --apply --verify-online
+```
+
+预期输出（节选）：
+
+```
+ECO 提案：3 条可落盘 / 0 条跳过（整改计划 28 条操作，其中自动 3 条）
+  [F01] D1  Manufacturer Part：SMBJ54A → SMBJ16A（规则 bom.tvs_clamp）
+格式复验：error=0（通过）
+在线复验：改前 31 条（高 15）→ 改后 28 条（高 13），清零 3 条
+ECO 记录：build/eco-risk-board/eco-record.json / .md
+```
+
 ## 附：整改计划与真机回写
 
 ```bash
@@ -77,13 +102,15 @@ python -m bmsdou review boards/bms-fixed-board/ground-truth-manifest.json --out 
 python -m bmsdou fix boards/bms-risk-board/ground-truth-manifest.json \
   --plan-out reports/bms-risk-board/fix-plan.json --plan-md reports/bms-risk-board/fix-plan.md
 
-# 在工程副本上真机回写（先整目录复制，.eprj3 只是索引文件）
+# 真机回写走桌面会话：先把整个工程目录复制一份（.eprj3 只是索引文件），在副本上跑
+cp -r boards/bms-risk-board build/fixdemo
 python -m bmsdou fix boards/bms-risk-board/ground-truth-manifest.json \
   --apply build/fixdemo/bms-risk-board.eprj3 --log reports/bms-risk-board/apply-log.json
 ```
 
 预期：3 条自动项里 D1 换型成功并回读校验；F1、U5 因 EDA 符号几何校验被拒，自动降级人工，
 拒绝原因逐条写进日志。退出码 3 表示有失败项（预期行为，不是崩溃）。
+> 这条路依赖本机装了 lceda-pro；评审环境没有 EDA 时请走**案例四的 `eco`**（纯文件级，不需要 GUI）。
 
 ## 附二：报告自证与快照
 
