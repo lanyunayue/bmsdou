@@ -36,7 +36,8 @@ def _divider_always_on(board: Any, ctx: RuleContext) -> list[Finding]:
             continue
         # 电源轨上往往挂多条支路，逐颗电阻作起点分别追踪，避免漏判。
         firsts = [ref for ref, _ in [(p.ref, p.num) for p in net.pins]
-                  if ctx.lib.class_of(board.component(ref).device_name, ref) == "resistor"]
+                  if board.find_component(ref) is not None
+                  and ctx.lib.class_of(board.find_component(ref).device_name, ref) == "resistor"]
         for first in firsts:
             branch = trace_series(board, net.name, ctx.lib, ctx, first_ref=first)
             if branch is None or not branch.refs or branch.end_v != 0.0:
@@ -94,8 +95,8 @@ def _led_always_on(board: Any, ctx: RuleContext) -> list[Finding]:
                        for p in n.pins]:
             if ref == comp.ref:
                 continue
-            node = board.component(ref)
-            if ctx.lib.class_of(node.device_name, ref) != "resistor":
+            node = board.find_component(ref)
+            if node is None or ctx.lib.class_of(node.device_name, ref) != "resistor":
                 continue
             other = [n for n in pin_nets(board, ref).values() if n and n != anode_net]
             if not other or rail_voltage(other[0], ctx) in (None, 0.0):
@@ -139,8 +140,8 @@ def _opto_input_always_on(board: Any, ctx: RuleContext) -> list[Finding]:
                        for p in n.pins]:
             if ref == comp.ref:
                 continue
-            node = board.component(ref)
-            if ctx.lib.class_of(node.device_name, ref) != "resistor":
+            node = board.find_component(ref)
+            if node is None or ctx.lib.class_of(node.device_name, ref) != "resistor":
                 continue
             other = [n for n in pin_nets(board, ref).values() if n and n != anode_net]
             if not other or rail_voltage(other[0], ctx) in (None, 0.0):
@@ -181,8 +182,8 @@ def _relay_freewheel(board: Any, ctx: RuleContext) -> list[Finding]:
                            for p in n.pins]:
                 if ref == comp.ref:
                     continue
-                node = board.component(ref)
-                if ctx.lib.class_of(node.device_name, ref) not in ("diode", "tvs"):
+                node = board.find_component(ref)
+                if node is None or ctx.lib.class_of(node.device_name, ref) not in ("diode", "tvs"):
                     continue
                 other = [n for n in pin_nets(board, ref).values() if n and n != net]
                 if other and other[0] in supply_nets:

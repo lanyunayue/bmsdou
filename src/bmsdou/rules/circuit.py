@@ -80,7 +80,9 @@ def _resistors_on(board: Any, net: str, lib: PartLibrary) -> list[tuple[str, str
     """网络上的电阻：(位号, 另一端网络, 阻值)。"""
     out: list[tuple[str, str, float]] = []
     for ref, num in net_pins(board, net):
-        comp = board.component(ref)
+        comp = board.find_component(ref)
+        if comp is None:          # 跨页器件：不在本页器件清单里，跳过
+            continue
         if lib.class_of(comp.device_name, ref) not in ("resistor",):
             continue
         resistance = float(lib.get(comp.device_name, "resistance", 0.0) or 0.0)
@@ -146,7 +148,9 @@ def _series_led(board: Any, net: str, lib: PartLibrary,
     for ref, _ in net_pins(board, net):
         if ref in exclude:
             continue
-        comp = board.component(ref)
+        comp = board.find_component(ref)
+        if comp is None:
+            continue
         if lib.class_of(comp.device_name, ref) not in ("led", "diode"):
             continue
         vf = float(lib.get(comp.device_name, "vf", 0.0) or 0.0)
@@ -173,7 +177,9 @@ def trace_series(board: Any, start_net: str, lib: PartLibrary, ctx: Any,
     led_vf: Optional[float] = None
 
     if first_ref is not None:
-        comp = board.component(first_ref)
+        comp = board.find_component(first_ref)
+        if comp is None:
+            return None
         resistance = float(lib.get(comp.device_name, "resistance", 0.0) or 0.0)
         others = [n for k, n in pin_nets(board, first_ref).items() if n == cursor]
         target = [n for k, n in pin_nets(board, first_ref).items() if n != cursor]
@@ -217,7 +223,9 @@ def decoupling_caps(board: Any, net: str, lib: PartLibrary) -> list[str]:
     """挂在 net 与地之间的电容（去耦电容）。"""
     out: list[str] = []
     for ref, _ in net_pins(board, net):
-        comp = board.component(ref)
+        comp = board.find_component(ref)
+        if comp is None:
+            continue
         if lib.class_of(comp.device_name, ref) != "capacitor":
             continue
         nets = [n for n in pin_nets(board, ref).values() if n]

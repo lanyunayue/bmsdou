@@ -80,7 +80,9 @@ def _resistor_power(board: Any, ctx: RuleContext) -> list[Finding]:
     for rail in rails:
         for ref, _ in [(p.ref, p.num) for p in
                        [x for n in board.nets if n.name == rail for x in n.pins]]:
-            comp = board.component(ref)
+            comp = board.find_component(ref)
+            if comp is None:          # 跨页器件不在本页，跳过
+                continue
             if ctx.lib.class_of(comp.device_name, ref) != "resistor":
                 continue
             branch = trace_series(board, rail, ctx.lib, ctx, first_ref=ref)
@@ -94,7 +96,9 @@ def _resistor_power(board: Any, ctx: RuleContext) -> list[Finding]:
             worst = 0.0
             detail: list[str] = []
             for member in branch.refs:
-                mc = board.component(member)
+                mc = board.find_component(member)
+                if mc is None:
+                    continue
                 power = branch.voltage_across(member, ctx.lib, board)
                 current = branch.current()
                 watts = current * power
@@ -119,7 +123,8 @@ def _resistor_power(board: Any, ctx: RuleContext) -> list[Finding]:
                 severity=severity,
                 evidences=[_ev(board, ref, num, "", ctx)
                            for ref in branch.refs
-                           for num in board.component(ref).pins],
+                           for num in (board.find_component(ref).pins
+                                       if board.find_component(ref) else {})],
             ))
     return findings
 

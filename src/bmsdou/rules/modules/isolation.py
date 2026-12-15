@@ -187,7 +187,9 @@ def _hv_divider_single_resistor(board: Any, ctx: RuleContext) -> list[Finding]:
     for net in board.nets:
         legs: list[tuple[str, str]] = []  # (位号, 另一端网络)
         for ref, _ in [(p.ref, p.num) for p in net.pins]:
-            comp = board.component(ref)
+            comp = board.find_component(ref)
+            if comp is None:          # 跨页器件不在本页器件清单里，跳过
+                continue
             if ctx.lib.class_of(comp.device_name, ref) != "resistor":
                 continue
             others = [n for n in pin_nets(board, ref).values() if n and n != net.name]

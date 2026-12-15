@@ -152,7 +152,8 @@ def _crystal_load_caps(board: Any, ctx: RuleContext) -> list[Finding]:
             has_cap = False
             for ref, _ in [(p.ref, p.num) for n in board.nets if n.name == net
                            for p in n.pins]:
-                if ctx.lib.class_of(board.component(ref).device_name, ref) != "capacitor":
+                cap = board.find_component(ref)
+                if cap is None or ctx.lib.class_of(cap.device_name, ref) != "capacitor":
                     continue
                 others = [n for n in pin_nets(board, ref).values() if n != net]
                 if any(is_ground(n) for n in others):
@@ -180,7 +181,9 @@ def _divider_legs(board: Any, net: str, ctx: RuleContext) -> tuple[str, str]:
     upper = lower = ""
     for ref, _ in [(p.ref, p.num) for n in board.nets if n.name == net
                    for p in n.pins]:
-        comp = board.component(ref)
+        comp = board.find_component(ref)
+        if comp is None:
+            continue
         if ctx.lib.class_of(comp.device_name, ref) != "resistor":
             continue
         others = [n for n in pin_nets(board, ref).values() if n and n != net]
@@ -214,7 +217,8 @@ def _adc_rc_filter(board: Any, ctx: RuleContext) -> list[Finding]:
                            for p in n.pins]:
                 if ref == comp.ref:
                     continue
-                if ctx.lib.class_of(board.component(ref).device_name, ref) != "capacitor":
+                cap = board.find_component(ref)
+                if cap is None or ctx.lib.class_of(cap.device_name, ref) != "capacitor":
                     continue
                 others = [n for n in pin_nets(board, ref).values() if n and n != net]
                 if any(is_ground(n) for n in others):

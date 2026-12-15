@@ -162,6 +162,17 @@ class Board:
                 return c
         raise ParseFailure("找不到器件 %s" % ref)
 
+    def find_component(self, ref: str) -> Optional[Component]:
+        """按位号查器件，查不到返回 None（跨页网表会引用不在本页的器件）。
+
+        多页原理图回读的是单页：网表里会出现别页器件的位号。规则层遍历网表
+        时必须用本方法判空跳过，不能假定每个位号都在本页器件清单里。
+        """
+        for c in self.components:
+            if c.ref == ref:
+                return c
+        return None
+
     def net(self, name: str) -> Net:
         for n in self.nets:
             if n.name == name:

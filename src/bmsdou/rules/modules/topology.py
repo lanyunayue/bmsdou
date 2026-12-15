@@ -96,7 +96,10 @@ def _driver_series_resistor(board: Any, ctx: RuleContext) -> list[Finding]:
             continue
         ends = []
         for ref, num in pins:
-            comp = board.component(ref)
+            comp = board.find_component(ref)
+            if comp is None:
+                ends = []
+                break
             cls = ctx.lib.class_of(comp.device_name, ref)
             name = (comp.pins[num].name or "").upper() if num in comp.pins else ""
             ends.append((ref, num, cls, name))
