@@ -15,14 +15,25 @@ set PYTHONPATH=src                       # PowerShell: $env:PYTHONPATH="src"
 
 > ⚠️ 别直接用默认 `python`：若它没装 PyYAML，测试会假挂 16 项。统一用 `.venv` 里的解释器。
 
-## 案例一：555 呼吸灯练习板（最小闭环）
+## 案例一：555 呼吸灯练习板（最小闭环 · 离线可复现）
 
 ```bash
-python -m bmsdou review internal/practice/555-practice.eprj3 --out build/case1
+python -m bmsdou review boards/555-practice/555-practice.manifest.json --out build/case1
 ```
 
-预期：读取 10 器件 / 7 网络，能出报告；板上没有 BMS 特征，大量规则按适用性跳过并写明理由
-——这条用来验「跳过必须给理由」，不是验检出率。
+> 用仓库内的结构化 manifest 而非 `.eprj3`，是为了让评审**无需安装 EDA 客户端、
+> 无需 GUI 登录**即可复现（manifest 是 CLI 在线回读后固化的真实工程数据，非伪造）。
+> 需要在线读板的场景见案例二之后「附：真机在线回读」。
+
+预期输出：
+
+```
+板 555-practice：结论 0 条（高 0 / 中 0 / 低 0），风险簇 0 个；规则 7 跑 / 20 跳
+```
+
+读取 10 器件 / 7 网络 / 28 引脚；板上没有 BMS 特征，20 条规则按适用性跳过且逐条写明理由
+（如「板上不存在 TVS / 自恢复保险丝 / 继电器，判定前提不成立」）。
+这一条用来验「**跳过必须给理由**」与「无风险板不硬凑结论」，不是验检出率。退出码 0。
 
 ## 案例二：BMS 风险版（27 器件，28 条埋点）
 

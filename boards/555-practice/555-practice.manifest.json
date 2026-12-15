@@ -1,0 +1,1089 @@
+{
+  "board": "555-practice",
+  "generated_by": "bmsdou board_builder",
+  "project_id": "c62a7d495304ee1e2f1b860b268b22aec5ad2da5852d3fd1e4187db8542e10cc",
+  "schematic": "MAIN",
+  "page": "P1",
+  "page_uuid": "33f03411bddd86dd",
+  "page_size": {
+    "width": 1170,
+    "height": 825,
+    "unit": "10mil"
+  },
+  "layout_params": {
+    "gap": 50,
+    "col_step": 10,
+    "stub": 30,
+    "bus_y0": 740,
+    "bus_step": 10
+  },
+  "components": [
+    {
+      "ref": "J1",
+      "lcsc": "C124378",
+      "x": 150,
+      "y": 560,
+      "rotation": 180,
+      "mirror": false,
+      "primitiveId": "4022103fb25e3466",
+      "deviceName": "B-2100S04P-A110",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pins": {
+        "1": {
+          "x": 170,
+          "y": 545,
+          "side": "right",
+          "name": "1",
+          "pinId": "4022103fb25e3466-e5"
+        },
+        "2": {
+          "x": 170,
+          "y": 555,
+          "side": "right",
+          "name": "2",
+          "pinId": "4022103fb25e3466-e9"
+        },
+        "3": {
+          "x": 170,
+          "y": 565,
+          "side": "right",
+          "name": "3",
+          "pinId": "4022103fb25e3466-e13"
+        },
+        "4": {
+          "x": 170,
+          "y": 575,
+          "side": "right",
+          "name": "4",
+          "pinId": "4022103fb25e3466-e17"
+        }
+      }
+    },
+    {
+      "ref": "C2",
+      "lcsc": "C14663",
+      "x": 350,
+      "y": 660,
+      "rotation": 0,
+      "mirror": false,
+      "primitiveId": "7a30ac343c158c81",
+      "deviceName": "CC0603KRX7R9BB104",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pins": {
+        "1": {
+          "x": 330,
+          "y": 660,
+          "side": "left",
+          "name": "1",
+          "pinId": "7a30ac343c158c81-e1"
+        },
+        "2": {
+          "x": 370,
+          "y": 660,
+          "side": "right",
+          "name": "2",
+          "pinId": "7a30ac343c158c81-e7"
+        }
+      }
+    },
+    {
+      "ref": "R1",
+      "lcsc": "C25804",
+      "x": 850,
+      "y": 620,
+      "rotation": 0,
+      "mirror": false,
+      "primitiveId": "fac0de8a68efd32d",
+      "deviceName": "0603WAF1002T5E",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pins": {
+        "1": {
+          "x": 830,
+          "y": 620,
+          "side": "left",
+          "name": "1",
+          "pinId": "fac0de8a68efd32d-e7"
+        },
+        "2": {
+          "x": 870,
+          "y": 620,
+          "side": "right",
+          "name": "2",
+          "pinId": "fac0de8a68efd32d-e3"
+        }
+      }
+    },
+    {
+      "ref": "R2",
+      "lcsc": "C25804",
+      "x": 850,
+      "y": 530,
+      "rotation": 0,
+      "mirror": false,
+      "primitiveId": "a289739efaaeeb9b",
+      "deviceName": "0603WAF1002T5E",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pins": {
+        "1": {
+          "x": 830,
+          "y": 530,
+          "side": "left",
+          "name": "1",
+          "pinId": "a289739efaaeeb9b-e7"
+        },
+        "2": {
+          "x": 870,
+          "y": 530,
+          "side": "right",
+          "name": "2",
+          "pinId": "a289739efaaeeb9b-e3"
+        }
+      }
+    },
+    {
+      "ref": "C1",
+      "lcsc": "C15850",
+      "x": 850,
+      "y": 490,
+      "rotation": 0,
+      "mirror": false,
+      "primitiveId": "49f66b611f38e229",
+      "deviceName": "CL21A106KAYNNNE_C15850",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pins": {
+        "1": {
+          "x": 830,
+          "y": 490,
+          "side": "left",
+          "name": "1",
+          "pinId": "49f66b611f38e229-e10"
+        },
+        "2": {
+          "x": 870,
+          "y": 490,
+          "side": "right",
+          "name": "2",
+          "pinId": "49f66b611f38e229-e4"
+        }
+      }
+    },
+    {
+      "ref": "U1",
+      "lcsc": "C504549",
+      "x": 600,
+      "y": 460,
+      "rotation": 0,
+      "mirror": false,
+      "primitiveId": "79c51013b74521ac",
+      "deviceName": "NE555",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pins": {
+        "1": {
+          "x": 540,
+          "y": 480,
+          "side": "left",
+          "name": "GND",
+          "pinId": "79c51013b74521ac-e31"
+        },
+        "2": {
+          "x": 540,
+          "y": 470,
+          "side": "left",
+          "name": "TRIG",
+          "pinId": "79c51013b74521ac-e27"
+        },
+        "3": {
+          "x": 540,
+          "y": 460,
+          "side": "left",
+          "name": "OUT",
+          "pinId": "79c51013b74521ac-e23"
+        },
+        "4": {
+          "x": 540,
+          "y": 450,
+          "side": "left",
+          "name": "RESET",
+          "pinId": "79c51013b74521ac-e19"
+        },
+        "5": {
+          "x": 650,
+          "y": 450,
+          "side": "right",
+          "name": "CONT",
+          "pinId": "79c51013b74521ac-e15"
+        },
+        "6": {
+          "x": 650,
+          "y": 460,
+          "side": "right",
+          "name": "THRES",
+          "pinId": "79c51013b74521ac-e11"
+        },
+        "7": {
+          "x": 650,
+          "y": 470,
+          "side": "right",
+          "name": "DISCH",
+          "pinId": "79c51013b74521ac-e7"
+        },
+        "8": {
+          "x": 650,
+          "y": 480,
+          "side": "right",
+          "name": "VCC",
+          "pinId": "79c51013b74521ac-e3"
+        }
+      }
+    },
+    {
+      "ref": "R4",
+      "lcsc": "C25804",
+      "x": 350,
+      "y": 400,
+      "rotation": 0,
+      "mirror": false,
+      "primitiveId": "b03affb43f4eb749",
+      "deviceName": "0603WAF1002T5E",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pins": {
+        "1": {
+          "x": 330,
+          "y": 400,
+          "side": "left",
+          "name": "1",
+          "pinId": "b03affb43f4eb749-e7"
+        },
+        "2": {
+          "x": 370,
+          "y": 400,
+          "side": "right",
+          "name": "2",
+          "pinId": "b03affb43f4eb749-e3"
+        }
+      }
+    },
+    {
+      "ref": "C3",
+      "lcsc": "C15850",
+      "x": 350,
+      "y": 340,
+      "rotation": 0,
+      "mirror": false,
+      "primitiveId": "fa28987537e235b5",
+      "deviceName": "CL21A106KAYNNNE_C15850",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pins": {
+        "1": {
+          "x": 330,
+          "y": 340,
+          "side": "left",
+          "name": "1",
+          "pinId": "fa28987537e235b5-e10"
+        },
+        "2": {
+          "x": 370,
+          "y": 340,
+          "side": "right",
+          "name": "2",
+          "pinId": "fa28987537e235b5-e4"
+        }
+      }
+    },
+    {
+      "ref": "R3",
+      "lcsc": "C21190",
+      "x": 350,
+      "y": 280,
+      "rotation": 0,
+      "mirror": false,
+      "primitiveId": "6f40525f8a25d567",
+      "deviceName": "0603WAF1001T5E",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pins": {
+        "1": {
+          "x": 330,
+          "y": 280,
+          "side": "left",
+          "name": "1",
+          "pinId": "6f40525f8a25d567-e7"
+        },
+        "2": {
+          "x": 370,
+          "y": 280,
+          "side": "right",
+          "name": "2",
+          "pinId": "6f40525f8a25d567-e3"
+        }
+      }
+    },
+    {
+      "ref": "D1",
+      "lcsc": "C2286",
+      "x": 350,
+      "y": 220,
+      "rotation": 0,
+      "mirror": false,
+      "primitiveId": "8e6dd21044a37890",
+      "deviceName": "KT-0603R",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "pins": {
+        "1": {
+          "x": 370,
+          "y": 220,
+          "side": "right",
+          "name": "A",
+          "pinId": "8e6dd21044a37890-e11"
+        },
+        "2": {
+          "x": 330,
+          "y": 220,
+          "side": "left",
+          "name": "K",
+          "pinId": "8e6dd21044a37890-e5"
+        }
+      }
+    }
+  ],
+  "nets": [
+    {
+      "name": "VCC",
+      "style": "stub",
+      "pins": [
+        [
+          "J1",
+          "1"
+        ],
+        [
+          "C2",
+          "1"
+        ],
+        [
+          "R1",
+          "1"
+        ],
+        [
+          "U1",
+          "8"
+        ],
+        [
+          "U1",
+          "4"
+        ]
+      ],
+      "bus_y": null
+    },
+    {
+      "name": "GND",
+      "style": "stub",
+      "pins": [
+        [
+          "J1",
+          "2"
+        ],
+        [
+          "C2",
+          "2"
+        ],
+        [
+          "C1",
+          "2"
+        ],
+        [
+          "C3",
+          "2"
+        ],
+        [
+          "D1",
+          "2"
+        ],
+        [
+          "U1",
+          "1"
+        ]
+      ],
+      "bus_y": null
+    },
+    {
+      "name": "DISCH",
+      "style": "wire",
+      "pins": [
+        [
+          "U1",
+          "7"
+        ],
+        [
+          "R2",
+          "1"
+        ],
+        [
+          "R1",
+          "2"
+        ]
+      ],
+      "bus_y": 740
+    },
+    {
+      "name": "THRES_TRIG",
+      "style": "wire",
+      "pins": [
+        [
+          "U1",
+          "6"
+        ],
+        [
+          "U1",
+          "2"
+        ],
+        [
+          "R2",
+          "2"
+        ],
+        [
+          "C1",
+          "1"
+        ]
+      ],
+      "bus_y": 750
+    },
+    {
+      "name": "OUT",
+      "style": "wire",
+      "pins": [
+        [
+          "U1",
+          "3"
+        ],
+        [
+          "R4",
+          "1"
+        ],
+        [
+          "R3",
+          "1"
+        ]
+      ],
+      "bus_y": 760
+    },
+    {
+      "name": "CV",
+      "style": "wire",
+      "pins": [
+        [
+          "U1",
+          "5"
+        ],
+        [
+          "R4",
+          "2"
+        ],
+        [
+          "C3",
+          "1"
+        ]
+      ],
+      "bus_y": 770
+    },
+    {
+      "name": "LED",
+      "style": "wire",
+      "pins": [
+        [
+          "R3",
+          "2"
+        ],
+        [
+          "D1",
+          "1"
+        ]
+      ],
+      "bus_y": 780
+    }
+  ],
+  "wires": [
+    {
+      "kind": "stub",
+      "owner": "VCC",
+      "label": "VCC",
+      "line": [
+        [
+          170,
+          545
+        ],
+        [
+          200,
+          545
+        ]
+      ]
+    },
+    {
+      "kind": "stub",
+      "owner": "VCC",
+      "label": "VCC",
+      "line": [
+        [
+          330,
+          660
+        ],
+        [
+          300,
+          660
+        ]
+      ]
+    },
+    {
+      "kind": "stub",
+      "owner": "VCC",
+      "label": "VCC",
+      "line": [
+        [
+          830,
+          620
+        ],
+        [
+          800,
+          620
+        ]
+      ]
+    },
+    {
+      "kind": "stub",
+      "owner": "VCC",
+      "label": "VCC",
+      "line": [
+        [
+          650,
+          480
+        ],
+        [
+          680,
+          480
+        ]
+      ]
+    },
+    {
+      "kind": "stub",
+      "owner": "VCC",
+      "label": "VCC",
+      "line": [
+        [
+          540,
+          450
+        ],
+        [
+          510,
+          450
+        ]
+      ]
+    },
+    {
+      "kind": "stub",
+      "owner": "GND",
+      "label": "GND",
+      "line": [
+        [
+          170,
+          555
+        ],
+        [
+          200,
+          555
+        ]
+      ]
+    },
+    {
+      "kind": "stub",
+      "owner": "GND",
+      "label": "GND",
+      "line": [
+        [
+          370,
+          660
+        ],
+        [
+          400,
+          660
+        ]
+      ]
+    },
+    {
+      "kind": "stub",
+      "owner": "GND",
+      "label": "GND",
+      "line": [
+        [
+          870,
+          490
+        ],
+        [
+          900,
+          490
+        ]
+      ]
+    },
+    {
+      "kind": "stub",
+      "owner": "GND",
+      "label": "GND",
+      "line": [
+        [
+          370,
+          340
+        ],
+        [
+          400,
+          340
+        ]
+      ]
+    },
+    {
+      "kind": "stub",
+      "owner": "GND",
+      "label": "GND",
+      "line": [
+        [
+          330,
+          220
+        ],
+        [
+          300,
+          220
+        ]
+      ]
+    },
+    {
+      "kind": "stub",
+      "owner": "GND",
+      "label": "GND",
+      "line": [
+        [
+          540,
+          480
+        ],
+        [
+          510,
+          480
+        ]
+      ]
+    },
+    {
+      "kind": "net-first",
+      "owner": "DISCH",
+      "label": "DISCH",
+      "line": [
+        [
+          650,
+          470
+        ],
+        [
+          700,
+          470
+        ],
+        [
+          700,
+          740
+        ],
+        [
+          780,
+          740
+        ]
+      ]
+    },
+    {
+      "kind": "net-mid",
+      "owner": "DISCH",
+      "label": null,
+      "line": [
+        [
+          830,
+          530
+        ],
+        [
+          780,
+          530
+        ],
+        [
+          780,
+          740
+        ]
+      ]
+    },
+    {
+      "kind": "net-last",
+      "owner": "DISCH",
+      "label": null,
+      "line": [
+        [
+          870,
+          620
+        ],
+        [
+          920,
+          620
+        ],
+        [
+          920,
+          740
+        ],
+        [
+          780,
+          740
+        ]
+      ]
+    },
+    {
+      "kind": "net-first",
+      "owner": "THRES_TRIG",
+      "label": "THRES_TRIG",
+      "line": [
+        [
+          540,
+          470
+        ],
+        [
+          490,
+          470
+        ],
+        [
+          490,
+          750
+        ],
+        [
+          710,
+          750
+        ]
+      ]
+    },
+    {
+      "kind": "net-mid",
+      "owner": "THRES_TRIG",
+      "label": null,
+      "line": [
+        [
+          650,
+          460
+        ],
+        [
+          710,
+          460
+        ],
+        [
+          710,
+          750
+        ]
+      ]
+    },
+    {
+      "kind": "bus",
+      "owner": "THRES_TRIG",
+      "label": null,
+      "line": [
+        [
+          710,
+          750
+        ],
+        [
+          770,
+          750
+        ]
+      ]
+    },
+    {
+      "kind": "net-mid",
+      "owner": "THRES_TRIG",
+      "label": null,
+      "line": [
+        [
+          830,
+          490
+        ],
+        [
+          770,
+          490
+        ],
+        [
+          770,
+          750
+        ]
+      ]
+    },
+    {
+      "kind": "net-last",
+      "owner": "THRES_TRIG",
+      "label": null,
+      "line": [
+        [
+          870,
+          530
+        ],
+        [
+          930,
+          530
+        ],
+        [
+          930,
+          750
+        ],
+        [
+          770,
+          750
+        ]
+      ]
+    },
+    {
+      "kind": "net-first",
+      "owner": "OUT",
+      "label": "OUT",
+      "line": [
+        [
+          330,
+          280
+        ],
+        [
+          260,
+          280
+        ],
+        [
+          260,
+          760
+        ],
+        [
+          280,
+          760
+        ]
+      ]
+    },
+    {
+      "kind": "net-mid",
+      "owner": "OUT",
+      "label": null,
+      "line": [
+        [
+          330,
+          400
+        ],
+        [
+          280,
+          400
+        ],
+        [
+          280,
+          760
+        ]
+      ]
+    },
+    {
+      "kind": "net-last",
+      "owner": "OUT",
+      "label": null,
+      "line": [
+        [
+          540,
+          460
+        ],
+        [
+          480,
+          460
+        ],
+        [
+          480,
+          760
+        ],
+        [
+          280,
+          760
+        ]
+      ]
+    },
+    {
+      "kind": "net-first",
+      "owner": "CV",
+      "label": "CV",
+      "line": [
+        [
+          330,
+          340
+        ],
+        [
+          270,
+          340
+        ],
+        [
+          270,
+          770
+        ],
+        [
+          420,
+          770
+        ]
+      ]
+    },
+    {
+      "kind": "net-mid",
+      "owner": "CV",
+      "label": null,
+      "line": [
+        [
+          370,
+          400
+        ],
+        [
+          420,
+          400
+        ],
+        [
+          420,
+          770
+        ]
+      ]
+    },
+    {
+      "kind": "net-last",
+      "owner": "CV",
+      "label": null,
+      "line": [
+        [
+          650,
+          450
+        ],
+        [
+          720,
+          450
+        ],
+        [
+          720,
+          770
+        ],
+        [
+          420,
+          770
+        ]
+      ]
+    },
+    {
+      "kind": "net",
+      "owner": "LED",
+      "label": "LED",
+      "line": [
+        [
+          370,
+          280
+        ],
+        [
+          430,
+          280
+        ],
+        [
+          430,
+          780
+        ],
+        [
+          440,
+          780
+        ],
+        [
+          440,
+          220
+        ],
+        [
+          370,
+          220
+        ]
+      ]
+    }
+  ],
+  "no_connect": [
+    [
+      "J1",
+      "3"
+    ],
+    [
+      "J1",
+      "4"
+    ]
+  ],
+  "risks": [],
+  "fixes": [],
+  "verify": {
+    "netlist_ok": true,
+    "problems": [],
+    "drc": [],
+    "wire_ids": [
+      "17b0a57810d80796",
+      "5275f7e679fa0086",
+      "05892249eb59cfbd",
+      "a0494630b17d1135",
+      "92c7b9918a591e1f",
+      "3c8e1c94cbd22716",
+      "8f1f30c4a3a17092",
+      "db769a304ea07582",
+      "44d55a6fd236ea2b",
+      "c9e6a2ac633244b1",
+      "8dd6d2f0251181d7",
+      "cf97c38ac21659ec",
+      "cf97c38ac21659ec",
+      "cf97c38ac21659ec",
+      "ddd3fc4ba1cf134f",
+      "ddd3fc4ba1cf134f",
+      "ddd3fc4ba1cf134f",
+      "ddd3fc4ba1cf134f",
+      "ddd3fc4ba1cf134f",
+      "9a637b2bf1751c58",
+      "9a637b2bf1751c58",
+      "9a637b2bf1751c58",
+      "59e019b40ef65fe5",
+      "59e019b40ef65fe5",
+      "59e019b40ef65fe5",
+      "9850a0b46a1d4a87"
+    ],
+    "wire_groups": {
+      "DISCH": "cf97c38ac21659ec",
+      "THRES_TRIG": "ddd3fc4ba1cf134f",
+      "OUT": "9a637b2bf1751c58",
+      "CV": "59e019b40ef65fe5",
+      "LED": "9850a0b46a1d4a87"
+    },
+    "final_wire_nets": [
+      "VCC",
+      "VCC",
+      "VCC",
+      "VCC",
+      "VCC",
+      "GND",
+      "GND",
+      "GND",
+      "GND",
+      "GND",
+      "GND",
+      "DISCH",
+      "THRES_TRIG",
+      "OUT",
+      "CV",
+      "LED"
+    ],
+    "persist": {
+      "waitedMs": 665,
+      "pendingDocs": []
+    },
+    "consistent": {
+      "ok": true,
+      "timeout": false,
+      "startTime": 1796810607127,
+      "endTime": 1796810607143
+    }
+  },
+  "anchor": {
+    "page_file": {
+      "file": "D:/bmsdou/internal/practice/555-practice/sch/MAIN/P1.esch2",
+      "exists": true,
+      "bytes": 662407,
+      "sha256": "d4b23f38d4fb8690598528f5d9e334202a921b93e8348e11c25784952abec232"
+    },
+    "project_file": {
+      "file": "D:/bmsdou/internal/practice/555-practice/555-practice.eprj3",
+      "exists": true,
+      "bytes": 2346,
+      "sha256": "3a9476175be2bb4a13d50042895a2ba8480cbd5f4176b2fade15cfb1c8b1f070"
+    }
+  }
+}
