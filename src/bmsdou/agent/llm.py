@@ -183,6 +183,20 @@ def explain_findings(provider: str, findings: list[dict[str, Any]], **kwargs) ->
     return call_model(provider, _build_prompt(findings), **kwargs)
 
 
+def pick_provider(preferred: str = "") -> str:
+    """选一个已配置 Key 的厂商：preferred 优先，否则按预设顺序取第一个；都没有返回 ""。"""
+    order = ([preferred] if preferred else []) + [p for p in PROVIDERS if p != preferred]
+    for name in order:
+        if name in PROVIDERS and has_credentials(name):
+            return name
+    return ""
+
+
+def missing_env_names() -> list[str]:
+    """尚未配置 Key 的环境变量名（给报告/日志如实写明"为什么跳过"）。"""
+    return [cfg["env"] for name, cfg in PROVIDERS.items() if not has_credentials(name)]
+
+
 def probe_matrix(findings: list[dict[str, Any]], providers: Optional[list[str]] = None,
                  **kwargs) -> list[ModelResult]:
     """对多家厂商跑同一套样例，产出实测矩阵（未配 Key 的如实记跳过）。"""
@@ -192,4 +206,5 @@ def probe_matrix(findings: list[dict[str, Any]], providers: Optional[list[str]] 
 __all__ = [
     "PROVIDERS", "SYSTEM_PROMPT", "ModelResult", "ProviderError",
     "has_credentials", "call_model", "explain_findings", "probe_matrix",
+    "pick_provider", "missing_env_names",
 ]

@@ -109,5 +109,104 @@ class LlmTest(unittest.TestCase):
         self.assertIsInstance(has_credentials("deepseek"), bool)
 
 
+class ReviewLlmTest(unittest.TestCase):
+    """review 的模型解释默认路径：有 Key 就调、调崩降级并显式写进报告。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import os
+        from bmsdou.agent.review import build_review
+        from bmsdou.parser.manifest import parse_manifest
+        cfg_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "src", "bmsdou", "rules", "config.yaml")
+        from bmsdou.rules.config import RuleConfig
+        board = parse_manifest(os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "boards", "bms-risk-board", "ground-truth-manifest.json"))
+        cls.result = build_review(board, config=RuleConfig.load(cfg_path), command="test")
+
+    def _args(self, **kw):
+        import argparse
+        base = dict(no_llm=False, llm_provider="", llm_model="")
+        base.update(kw)
+        return argparse.Namespace(**base)
+
+    def test_no_key_marks_skipped_with_reason(self):
+        import os
+        from unittest import mock
+        from bmsdou.cli.main import _llm_explain
+        envs = [PROVIDERS[p]["env"] for p in PROVIDERS]
+        with mock.patch.dict(os.environ, {k: "" for k in envs}, clear=False):
+            out = _llm_explain(self.result, self._args())
+        self.assertEqual(out["status"], "skipped")
+        self.assertIn("未检测到", out["reason"])
+        self.assertEqual(out["findings"], len(self.result.located))
+        self.assertNotIn("text", out)
+
+    def test_no_llm_flag_disables(self):
+        from bmsdou.cli.main import _llm_explain
+        out = _llm_explain(self.result, self._args(no_llm=True))
+        self.assertEqual(out["status"], "disabled")
+
+    def test_ok_path_includes_text_and_counts(self):
+        from unittest import mock
+        from bmsdou.cli.main import _llm_explain
+        from bmsdou.agent.llm import ModelResult
+        fake = ModelResult("deepseek", "deepseek-chat", True, text="机理解释正文",
+                           usage={"total_tokens": 7})
+        with mock.patch("bmsdou.agent.llm.pick_provider", return_value="deepseek"), \
+             mock.patch("bmsdou.agent.llm.explain_findings", return_value=fake):
+            out = _llm_explain(self.result, self._args())
+        self.assertEqual(out["status"], "ok")
+        self.assertEqual(out["text"], "机理解释正文")
+        self.assertEqual(out["chars"], 6)
+
+    def test_failure_degrades_and_reports_reason(self):
+        from unittest import mock
+        from bmsdou.cli.main import _llm_explain
+        from bmsdou.agent.llm import ModelResult
+        fake = ModelResult("qwen", "qwen-plus", False, error="HTTP 401：invalid key")
+        with mock.patch("bmsdou.agent.llm.pick_provider", return_value="qwen"), \
+             mock.patch("bmsdou.agent.llm.explain_findings", return_value=fake):
+            out = _llm_explain(self.result, self._args())
+        self.assertEqual(out["status"], "failed")
+        self.assertIn("401", out["reason"])
+        self.assertNotIn("text", out)
+
+    def test_markdown_shows_model_line_and_appendix(self):
+        from bmsdou.report.markdown import render_markdown
+        ok_meta = {"source": "s", "command": "c", "generated_at": "t", "version": "v",
+                   "llm": {"status": "ok", "provider": "deepseek", "model": "deepseek-chat",
+                           "findings": 31, "chars": 5, "text": "机理解释正文"}}
+        md = render_markdown(self.result, ok_meta)
+        self.assertIn("模型解释：deepseek / deepseek-chat", md)
+        self.assertIn("附录 · 模型机理解释", md)
+        self.assertIn("机理解释正文", md)
+        skip_meta = dict(ok_meta, llm={"status": "skipped", "reason": "未检测到任何厂商 API Key"})
+        md2 = render_markdown(self.result, skip_meta)
+        self.assertIn("模型解释：跳过", md2)
+        self.assertNotIn("附录 · 模型机理解释", md2)
+
+    def test_pick_provider_without_env_returns_empty(self):
+        import os
+        from unittest import mock
+        from bmsdou.agent.llm import pick_provider, missing_env_names
+        envs = [PROVIDERS[p]["env"] for p in PROVIDERS]
+        with mock.patch.dict(os.environ, {k: "" for k in envs}, clear=False):
+            self.assertEqual(pick_provider(), "")
+            self.assertEqual(len(missing_env_names()), len(PROVIDERS))
+
+
+class PickProviderOrderTest(unittest.TestCase):
+    def test_preferred_wins_when_configured(self):
+        from unittest import mock
+        from bmsdou.agent.llm import pick_provider
+        with mock.patch("bmsdou.agent.llm.has_credentials",
+                        side_effect=lambda p: p in ("deepseek", "qwen")):
+            self.assertEqual(pick_provider("qwen"), "qwen")
+            self.assertEqual(pick_provider(), "deepseek")
+            self.assertEqual(pick_provider("glm"), "deepseek")
+
+
 if __name__ == "__main__":
     unittest.main()

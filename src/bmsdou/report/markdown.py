@@ -59,6 +59,16 @@ def render_markdown(result: ReviewResult, meta: Optional[dict[str, Any]] = None)
                (prov.get("inputSha256") or "n/a")[:16]))
     add("> 复算命令：`%s`" % meta.get(
         "command", "python -m bmsdou review <board> --out reports/"))
+    llm = meta.get("llm") or {}
+    if llm.get("status") == "ok":
+        add("> 模型解释：%s / %s ｜ 成功（解释 %d 条结论，%d 字）｜ 结论由规则引擎判定，模型不改结论"
+            % (llm.get("provider", ""), llm.get("model", ""),
+               llm.get("findings", 0), llm.get("chars", 0)))
+    elif llm.get("status") == "skipped":
+        add("> 模型解释：跳过（%s）｜ 规则结论不受影响" % llm.get("reason", ""))
+    elif llm.get("status") == "failed":
+        add("> 模型解释：%s / %s ｜ 失败（%s），已降级为规则结论"
+            % (llm.get("provider", ""), llm.get("model", ""), llm.get("reason", "")))
     add("")
 
     # ---- 一、概览
@@ -169,6 +179,15 @@ def render_markdown(result: ReviewResult, meta: Optional[dict[str, Any]] = None)
                 add("- %s" % msg)
             add("")
 
+    if llm.get("text"):
+        add("## 附录 · 模型机理解释（仅解释，不改结论）")
+        add("")
+        add("> 模型：%s / %s ｜ 只基于上列已判定结论与证据生成；结论、数字、位号均来自规则引擎。"
+            % (llm.get("provider", ""), llm.get("model", "")))
+        add("")
+        add(str(llm["text"]).strip())
+        add("")
+
     add("---")
     add("")
     add("本报告只做静态图纸筛查，不替代测试台实测、热/EMC 仿真与安规认证；"
@@ -189,6 +208,8 @@ def write_reports(result: ReviewResult, outdir: str,
     data = result.to_dict()
     if meta.get("provenance"):
         data["provenance"] = meta["provenance"]
+    if meta.get("llm"):
+        data["llm"] = {k: v for k, v in meta["llm"].items()}
     data = scrub_obj(data)
     with open(json_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
