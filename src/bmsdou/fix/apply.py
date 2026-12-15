@@ -142,6 +142,7 @@ class ApplyEntry:
     error: str = ""
     rejected: bool = False
     attempts: list[str] = field(default_factory=list)
+    note: str = ""            # 例如 "already_target"（幂等跳过）
 
     def to_dict(self) -> dict[str, Any]:
         out = {"opId": self.op_id, "ref": self.ref, "target": self.target,
@@ -152,6 +153,8 @@ class ApplyEntry:
             out["attempts"] = list(self.attempts)
         if self.error:
             out["error"] = self.error
+        if self.note:
+            out["note"] = self.note
         return out
 
 
@@ -212,6 +215,39 @@ def _summary(result: Any) -> dict[str, Any]:
             "low": s["low"], "clusters": s["clusters"]}
 
 
+def classify_ops(plan: FixPlan, board: Any) -> tuple[list[dict[str, Any]], list[ApplyEntry]]:
+    """幂等分类：把可自动回写项拆成「真正要改」与「已是目标型号，跳过」。
+
+    连续 apply 两次时，第二次的板模型里目标位号已经是 to_part；若照旧下发
+    replace，等于对工程做无意义的重复写。这里提前识别并记成一条 ok 的
+    no-op（before==after==target），保证第二次回写零变更、日志可核对。
+
+    返回 (待下发 ops, 幂等跳过的 ApplyEntry 列表)。
+    """
+    ops: list[dict[str, Any]] = []
+    noops: list[ApplyEntry] = []
+    for op in plan.ops:
+        if op.kind != "replace_part" or not op.verified:
+            continue
+        try:
+            comp = board.component(op.ref)
+        except BmsdouError:
+            # 找不到位号交给主流程记录失败，避免在此吞掉上下文。
+            ops.append({"opId": op.op_id, "ref": op.ref, "toPart": op.to_part,
+                        "alternatives": list(op.alternatives), "primitiveId": ""})
+            continue
+        if comp.device_name == op.to_part:
+            noops.append(ApplyEntry(op.op_id, op.ref, op.to_part, True,
+                                    before=comp.device_name,
+                                    after=comp.device_name,
+                                    note="already_target"))
+            continue
+        ops.append({"opId": op.op_id, "ref": op.ref, "toPart": op.to_part,
+                    "alternatives": list(op.alternatives),
+                    "primitiveId": comp.primitive_id})
+    return ops, noops
+
+
 def apply_plan(plan: FixPlan, project_path: str, exe: Optional[str] = None,
                config: Optional[Any] = None, timeout: int = 180) -> ApplyReport:
     """在真实工程上执行换型号回写，并做回读 + 复查。"""
@@ -250,19 +286,11 @@ def apply_plan(plan: FixPlan, project_path: str, exe: Optional[str] = None,
         report.board = board.name
         report.before = _summary(build_review(board, config=config))
 
-        ops = []
-        for op in auto:
-            try:
-                comp = board.component(op.ref)
-            except BmsdouError as exc:
-                report.entries.append(ApplyEntry(op.op_id, op.ref, op.to_part, False,
-                                                 error="工程里找不到位号：%s" % exc))
-                continue
-            ops.append({"opId": op.op_id, "ref": op.ref, "toPart": op.to_part,
-                        "alternatives": list(op.alternatives),
-                        "primitiveId": comp.primitive_id})
+        ops, noops = classify_ops(plan, board)
+        report.entries.extend(noops)
         if not ops:
-            report.errors.append("计划里的位号在工程中一个都没找到")
+            # 所有自动项都已是目标型号 → 幂等命中，本次零变更，不开回写调用。
+            report.after = dict(report.before)
             return report
 
         resp = client.invoke_js(session, JS_REPLACE, args={

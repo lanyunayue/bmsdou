@@ -1,16 +1,19 @@
 # 快速上手与三个测试案例
 
-> 阶段 4 ｜ 环境：Windows + Python 3.13 + 嘉立创 EDA 专业版 4.1.126（HALF_OFFLINE）
+> 阶段 5 ｜ 环境：Windows + Python 3.13+ + 嘉立创 EDA 专业版 4.1.126+（HALF_OFFLINE）
 
 ## 安装
 
 ```bash
 git clone https://github.com/lanyunayue/bmsdou.git
 cd bmsdou
-pip install -r requirements.txt          # 只要 PyYAML
+C:/Python314/python.exe -m venv .venv    # 建虚拟环境，锁住带 PyYAML 的解释器
+.venv/Scripts/python -m pip install -r requirements.txt   # 只要 PyYAML
 set PYTHONPATH=src                       # PowerShell: $env:PYTHONPATH="src"
-python -m bmsdou doctor                  # 版本握手，connected: true
+.venv/Scripts/python -m bmsdou doctor    # 版本握手，connected: true
 ```
+
+> ⚠️ 别直接用默认 `python`：若它没装 PyYAML，测试会假挂 16 项。统一用 `.venv` 里的解释器。
 
 ## 案例一：555 呼吸灯练习板（最小闭环）
 

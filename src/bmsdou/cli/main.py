@@ -24,6 +24,7 @@ from ..fix.apply import apply_plan, preview, render_apply_markdown, write_apply_
 from ..fix.plan import FixPlan, build_plan
 from ..report.markdown import write_reports
 from ..report.provenance import build_provenance
+from ..report.sarif import write_sarif
 from ..rules.config import RuleConfig
 from ..rules.modules import all_descriptors
 from ..rules.waiver import load_waivers
@@ -116,6 +117,9 @@ def cmd_review(args: argparse.Namespace) -> int:
         "provenance": build_provenance(args.board, command),
     }
     paths = write_reports(result, outdir, meta=meta)
+    if args.sarif:
+        sarif_path = write_sarif(result, args.sarif, meta=meta)
+        paths["sarif"] = sarif_path
     s = result.summary()
     print("板 %s：结论 %d 条（高 %d / 中 %d / 低 %d），风险簇 %d 个；规则 %d 跑 / %d 跳"
           % (s["board"], s["total"], s["high"], s["medium"], s["low"],
@@ -127,6 +131,8 @@ def cmd_review(args: argparse.Namespace) -> int:
         print("工程豁免 %d 条（已标注，仍计入统计）" % s["waived"])
     print("报告：%s" % paths["markdown"])
     print("机读：%s" % paths["json"])
+    if paths.get("sarif"):
+        print("SARIF：%s" % paths["sarif"])
     if s["rejectedOverrides"]:
         print("配置越权已拦截：%s" % "；".join(s["rejectedOverrides"]))
     for msg in result.waiverRejected:
@@ -191,6 +197,7 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("review", help="审查一块板并出报告")
     r.add_argument("board", help="ground-truth manifest 或 .eprj3")
     r.add_argument("--out", default="", help="报告输出目录")
+    r.add_argument("--sarif", default="", help="SARIF 2.1.0 输出路径（供通用工具链消费）")
     r.add_argument("--rule", action="append", default=[],
                    help="只回放指定规则（可重复），用于证据回放")
     r.add_argument("--config", default="", help="规则配置 YAML")

@@ -96,8 +96,10 @@ def short(digest: str, n: int = 12) -> str:
     return (digest or "")[:n]
 
 
-# 兜底网：整段文本里出现本机绝对路径时统一脱敏（命令、备注、错误信息都可能带进来）
-_ABS_WIN = re.compile(r"[A-Za-z]:\\[^\s`\"'|,;)]*")
+# 兜底网：整段文本里出现本机绝对路径时统一脱敏（命令、备注、错误信息都可能带进来）。
+# 盘符路径的正反两种斜杠都要拦：CLI/命令里常见 D:/... ，Explorer 里常见 D:\... 。
+# 用负向前瞻排除 URL 协议（https:// 中的 "s://" 不能当盘符路径）。
+_ABS_WIN = re.compile(r"[A-Za-z]:(?!//)[\\/][^\s`\"'|,;)]*")
 _ABS_POSIX = re.compile(r"/(?:Users|home)/[^\s`\"'|,;)]*")
 
 
